@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>What I Read Today | Nishant Rai</title>
+  <meta name="description" content="Nishant Rai's daily reading log — articles worth your time, grouped by day.">
+  <meta property="og:title" content="What I Read Today | Nishant Rai">
+  <meta property="og:description" content="Articles worth your time, grouped by day.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230e1120'/%3E%3Cpath d='M16 45V19l17 26V19M41 19v26' fill='none' stroke='%23a78bfa' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #090b12; --surface: #11141f; --surface-rgb: 17,20,31;
+      --text: #f0f1f8; --muted: #9da3ba; --faint: #747d98;
+      --line: #ffffff12; --line-strong: #ffffff24;
+      --accent: #a78bfa; --cyan: #67e8f9;
+      --font: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    }
+    [data-theme="light"] {
+      --bg: #f6f7fc; --surface: #ffffff; --surface-rgb: 255,255,255;
+      --text: #192039; --muted: #545d77; --faint: #66708a;
+      --line: #25315b16; --line-strong: #25315b30;
+      --accent: #7050c8; --cyan: #087b95;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 var(--font); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p { margin: 0; }
+    .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+    .ambient { position: absolute; inset: 0 0 auto; height: 720px; pointer-events: none; overflow: hidden; z-index: -1; }
+    .ambient::before { content: ""; position: absolute; inset: -280px -150px 0; background: radial-gradient(ellipse at 68% 28%, #7043c32a, transparent 43%), radial-gradient(ellipse at 92% 50%, #22d3ee0e, transparent 35%); }
+    .site-header { position: sticky; top: 18px; z-index: 30; margin-top: 24px; }
+    .nav { display: flex; align-items: center; gap: 24px; height: 70px; padding: 0 22px; border: 1px solid var(--line-strong); border-radius: 18px; background: rgba(var(--surface-rgb), .84); backdrop-filter: blur(20px); }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 650; letter-spacing: -.3px; margin-right: auto; }
+    .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid #a78bfa55; border-radius: 10px; color: var(--accent); background: #8b5cf610; font: 700 13px var(--mono); }
+    .brand-name span { color: var(--faint); }
+    .nav-links { display: flex; gap: 28px; font-size: 13px; font-weight: 550; color: var(--muted); }
+    .nav-links a:hover, .nav-links a[aria-current] { color: var(--text); }
+    .icon-button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+    .icon-button:hover { background: var(--line); color: var(--text); }
+    .icon-button svg { width: 18px; height: 18px; }
+    .theme-moon { display: none; }
+    [data-theme="light"] .theme-sun { display: none; }
+    [data-theme="light"] .theme-moon { display: block; }
+    .hero { padding-block: 72px 40px; }
+    .eyebrow { color: var(--accent); font: 11px/1.5 var(--mono); letter-spacing: 1.7px; text-transform: uppercase; }
+    h1 { font-size: clamp(42px, 5.4vw, 68px); line-height: 1.08; letter-spacing: -3px; font-weight: 750; margin-top: 18px; }
+    .gradient-text { background: linear-gradient(110deg, var(--text) 0%, var(--accent) 54%, var(--cyan) 100%); background-clip: text; -webkit-background-clip: text; color: transparent; }
+    .hero-copy { max-width: 560px; font-size: 18px; line-height: 1.75; color: var(--muted); margin-top: 20px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin: 28px 0 8px; }
+    .search { flex: 1 1 280px; max-width: 460px; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); }
+    .search::placeholder { color: var(--faint); }
+    .stats { color: var(--faint); font: 12px var(--mono); }
+    .day { padding-top: 44px; }
+    .day-head { display: flex; align-items: center; gap: 13px; font: 11px var(--mono); letter-spacing: 1.3px; color: var(--faint); text-transform: uppercase; }
+    .day-head .today { color: var(--cyan); }
+    .day-head::after { content: ""; height: 1px; background: var(--line); flex: 1; margin-left: 14px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; margin-top: 22px; }
+    .card { display: flex; flex-direction: column; gap: 10px; padding: 24px 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: transform .2s, border-color .2s; }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .source { color: var(--accent); font: 10px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; }
+    .card h3 { font-size: 19px; line-height: 1.4; letter-spacing: -.4px; }
+    .note { color: var(--muted); font-size: 14px; line-height: 1.7; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag { padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--muted); font: 11px var(--mono); }
+    .read-link { color: var(--cyan); font-size: 13px; font-weight: 600; }
+    .empty { margin-top: 36px; padding: 44px 32px; border: 1px dashed var(--line-strong); border-radius: 16px; text-align: center; color: var(--muted); }
+    .empty strong { display: block; color: var(--text); font-size: 18px; margin-bottom: 8px; }
+    footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 56px 0 40px; color: var(--faint); font-size: 13px; }
+    footer a:hover { color: var(--text); }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 36px); }
+      .nav-links { gap: 16px; font-size: 12px; }
+      .brand-name { display: none; }
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="site-header wrap">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="../" aria-label="Back to homepage">
+        <span class="brand-mark">NR</span>
+        <span class="brand-name">Nishant Rai<span> / engineer</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="../#about">About</a><a href="../#projects">Projects</a><a href="./" aria-current="page">Reading</a>
+      </div>
+      <button class="icon-button" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
+        <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Reading log</div>
+      <h1>What I read <span class="gradient-text">today.</span></h1>
+      <p class="hero-copy">Articles, papers, and posts worth your time — logged by day. Click any card to read the original.</p>
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="Search title, source, or tag…" aria-label="Search reading log">
+        <div class="stats" id="stats" role="status"></div>
+      </div>
+    </section>
+    <div id="log"></div>
+    <div class="empty" id="empty" hidden>
+      <strong id="empty-title">No reads logged yet.</strong>
+      <span id="empty-copy">The first entries will appear here soon.</span>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>© <span id="year"></span> Nishant Rai. Built with intention.</span>
+    <a href="../">← Back to homepage</a>
+  </footer>
+
+  <!--
+    HOW TO ADD A READ
+    Add an object to "entries" below (newest first is fine; the page sorts by date):
+    {
+      "date": "2026-12-12",
+      "title": "Article title",
+      "url": "https://example.com/article",
+      "source": "Publication name",
+      "note": "One or two lines on why it was worth reading.",
+      "tags": ["AI", "Systems"]
+    }
+    The homepage "What I read today" strip reads this same list, so there is
+    only one place to update.
+  -->
+  <script type="application/json" id="reading-data">
+  {
+    "entries": [
+      {
+        "date": "2026-12-12",
+        "title": "How Netflix Works — A Comic Guide",
+        "url": "https://iamnishantrai.github.io/how-netflix-works/",
+        "source": "iamnishantrai.github.io",
+        "note": "My comic-style guide to what happens behind the scenes when you press play, from requests and recommendations to streaming at global scale.",
+        "tags": ["Distributed systems", "Streaming", "Visual explainer"]
+      },
+      {
+        "date": "2026-12-12",
+        "title": "How LLMs Work: Prompt to Final Answer",
+        "url": "https://iamnishantrai.github.io/prompt-to-answer/",
+        "source": "iamnishantrai.github.io",
+        "note": "My interactive comic that follows a prompt through tokenization, attention, generation, and the final answer.",
+        "tags": ["LLMs", "Transformers", "Visual explainer"]
+      }
+    ]
+  }
+  </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const safeUrl = (value) => {
+        try {
+          const url = new URL(value);
+          return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+        } catch { return ''; }
+      };
+      try { if (localStorage.getItem('nr-theme') === 'light') root.dataset.theme = 'light'; } catch {}
+      $('theme-toggle').addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('nr-theme', root.dataset.theme); } catch {}
+      });
+      $('year').textContent = new Date().getFullYear();
+
+      let entries = [];
+      try {
+        entries = (JSON.parse($('reading-data').textContent).entries || [])
+          .filter((e) => e && e.title && safeUrl(e.url) && /^\d{4}-\d{2}-\d{2}$/.test(e.date || ''))
+          .sort((a, b) => b.date.localeCompare(a.date));
+      } catch { entries = []; }
+
+      const todayKey = new Date().toLocaleDateString('en-CA');
+      const prettyDate = (key) => new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+      function render(query = '') {
+        const q = query.trim().toLowerCase();
+        const visible = entries.filter((e) => !q || [e.title, e.source, e.note, ...(e.tags || [])].join(' ').toLowerCase().includes(q));
+        const days = [...new Set(visible.map((e) => e.date))];
+        $('stats').textContent = entries.length
+          ? `${visible.length} of ${entries.length} reads · ${new Set(entries.map((e) => e.date)).size} days logged`
+          : '';
+        $('log').innerHTML = days.map((day) => `
+          <section class="day" aria-label="Read on ${esc(prettyDate(day))}">
+            <div class="day-head">${day === todayKey ? '<span class="today">Today</span><span>·</span>' : ''}<span>${esc(prettyDate(day))}</span></div>
+            <div class="cards">
+              ${visible.filter((e) => e.date === day).map((e) => `
+                <a class="card" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener noreferrer">
+                  ${e.source ? `<span class="source">${esc(e.source)}</span>` : ''}
+                  <h3>${esc(e.title)}</h3>
+                  ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
+                  ${(e.tags || []).length ? `<span class="tags">${e.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</span>` : ''}
+                  <span class="read-link">Read article ↗</span>
+                </a>`).join('')}
+            </div>
+          </section>`).join('');
+        const empty = $('empty');
+        empty.hidden = visible.length > 0;
+        if (!visible.length) {
+          $('empty-title').textContent = entries.length ? 'Nothing matches that search.' : 'No reads logged yet.';
+          $('empty-copy').textContent = entries.length ? 'Try a different title, source, or tag.' : 'The first entries will appear here soon.';
+        }
+      }
+      render();
+      $('search').addEventListener('input', (event) => render(event.target.value));
+    })();
+  </script>
+</body>
+</html>
