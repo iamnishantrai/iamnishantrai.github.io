@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU vs GPU — From First Principles to PhD, A Comic by Nishant Rai</title>
+  <meta name="description" content="Why CPUs and GPUs exist, how each one works inside, how graphics created the GPU, and how AI turned it into the engine of modern computing — from 101 to PhD level, as a comic." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family:'Inter',sans-serif; background-color:#fcf8f0; color:#18181b; background-image:radial-gradient(#e2dac8 1.25px,transparent 1.25px); background-size:22px 22px; overflow-x:hidden; }
+    .font-comic-title { font-family:'Bangers',cursive; letter-spacing:.04em; }
+    .font-mono-code { font-family:'JetBrains Mono',monospace; }
+    .comic-box { border:3.5px solid #18181b; box-shadow:6px 6px 0 #18181b; }
+    .comic-box-sm { border:2.5px solid #18181b; box-shadow:4px 4px 0 #18181b; }
+    .comic-btn { border:3px solid #18181b; box-shadow:4px 4px 0 #18181b; transition:all .12s ease; }
+    .comic-btn:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #18181b; }
+    .comic-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #18181b; }
+    .halftone-bg { background-image:radial-gradient(rgba(24,24,27,.09) 1.5px,transparent 1.5px); background-size:12px 12px; }
+    .speech-bubble { position:relative; background:#fff; border:3px solid #18181b; border-radius:18px; padding:12px 15px; box-shadow:3px 3px 0 rgba(24,24,27,.9); font-family:'Comic Neue',cursive; font-weight:700; font-size:1.02rem; line-height:1.36; }
+    .speech-bubble::after { content:''; position:absolute; bottom:-13px; left:28px; border-width:13px 10px 0; border-style:solid; border-color:#18181b transparent; width:0; }
+    .speech-bubble::before { content:''; position:absolute; bottom:-8px; left:30px; border-width:10px 8px 0; border-style:solid; border-color:#fff transparent; width:0; z-index:1; }
+    .speech-bubble.tail-right::after { left:auto; right:28px; }
+    .speech-bubble.tail-right::before { left:auto; right:30px; }
+    .narrator-box { border:3px solid #18181b; padding:6px 12px; font-weight:800; font-size:.85rem; box-shadow:3px 3px 0 #18181b; }
+    .sfx-badge { font-family:'Bangers',cursive; letter-spacing:.06em; border:2.5px solid #18181b; box-shadow:3px 3px 0 #18181b; transform:rotate(-3deg); display:inline-block; }
+    .depth-note { border:2.5px solid #18181b; border-radius:12px; padding:10px 14px; font-size:.92rem; line-height:1.55; }
+    .formula { font-family:'JetBrains Mono',monospace; background:#18181b; color:#fde68a; border-radius:10px; padding:10px 14px; font-size:.85rem; overflow-x:auto; white-space:nowrap; }
+    .viz { background:rgba(255,255,255,.75); border:2.5px solid #18181b; border-radius:12px; padding:14px; }
+    .core-grid { display:grid; gap:5px; }
+    .core { border:2px solid #18181b; border-radius:6px; display:grid; place-items:center; font-family:'JetBrains Mono',monospace; font-weight:700; }
+    .lane { height:14px; border:2px solid #18181b; border-radius:4px; }
+    input[type=range] { accent-color:#7c3aed; width:100%; }
+    @keyframes pulsePop { 0%,100%{transform:scale(1) rotate(-3deg)} 50%{transform:scale(1.06) rotate(-1deg)} }
+    .animate-sfx { animation:pulsePop 2.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <header class="sticky top-0 z-40 bg-[#18181b] text-white border-b-4 border-[#7c3aed] shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <button onclick="selectEpisode(0)" class="flex items-center gap-2.5 text-left">
+        <span class="bg-[#7c3aed] text-white font-comic-title text-xl px-2.5 py-0.5 rounded border-2 border-white shadow-[2px_2px_0px_#fff]">⚡</span>
+        <span>
+          <span class="font-comic-title text-xl tracking-wider text-white">CPU vs GPU</span>
+          <span class="hidden md:inline-block ml-2 text-xs bg-amber-300 text-zinc-900 font-bold px-2 py-0.5 rounded border border-zinc-900">101 → PhD</span>
+        </span>
+      </button>
+      <div class="flex items-center bg-zinc-900 p-1 rounded-xl border-2 border-zinc-700 gap-1">
+        <span class="text-[11px] font-extrabold uppercase text-zinc-400 px-2 hidden sm:inline">Depth:</span>
+        <button id="depthBtnEli5" onclick="setDepthMode('eli5')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-300 text-zinc-900">🎈 101</button>
+        <button id="depthBtnUndergrad" onclick="setDepthMode('undergrad')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white">🎓 CS Lecture</button>
+        <button id="depthBtnAdv" onclick="setDepthMode('adv')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white">🔬 PhD</button>
+        <button id="depthBtnAll" onclick="setDepthMode('all')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white">📚 All 3</button>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+        <button onclick="selectEpisode(0)" class="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-600">🏠 Cover</button>
+        <button onclick="toggleDrawer()" class="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-600">📚 Episodes <span id="currentEpBadge" class="bg-[#7c3aed] text-white px-1.5 rounded text-[11px]">Cover</span></button>
+        <button onclick="enableReadAll()" class="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-emerald-300 border border-zinc-600">📜 Full Scroll</button>
+        <a href="../reading/" class="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-600">📖 Reading</a>
+        <a href="../" class="px-2.5 py-1.5 rounded bg-[#7c3aed] hover:bg-violet-500 text-white border-2 border-white">🏠 Nishant Rai</a>
+      </nav>
+    </div>
+    <div id="drawer" class="hidden bg-zinc-900 border-t-2 border-zinc-700 px-4 py-3">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs uppercase tracking-wider text-amber-300 font-bold">Jump to any episode:</span>
+          <button onclick="toggleDrawer()" class="text-xs text-zinc-400 hover:text-white">✕ Close</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="drawerGrid"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+    <div class="space-y-8">
+
+      <section id="cover" class="comic-box bg-gradient-to-br from-[#ffd166] via-[#fef08a] to-[#c4b5fd] rounded-2xl p-6 sm:p-9 relative overflow-hidden">
+        <div class="halftone-bg absolute inset-0 pointer-events-none"></div>
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex flex-wrap items-center gap-2 bg-zinc-900 text-amber-300 text-xs font-extrabold px-3.5 py-1.5 rounded-full border-2 border-zinc-900 shadow-[3px_3px_0px_#7c3aed]">
+              <span>🧠⚡ A COMIC FROM FIRST PRINCIPLES</span><span class="text-white">·</span><span class="text-emerald-300">NO PREREQUISITES, NO CEILING</span>
+            </div>
+            <h1 class="font-comic-title text-5xl sm:text-7xl text-zinc-900 leading-none drop-shadow-[3px_3px_0px_#ffffff]">CPU vs GPU:<br/>THE GREAT<br/>PARALLELISM WAR!</h1>
+            <p class="text-lg sm:text-xl font-extrabold text-zinc-900 leading-snug">Why does your laptop need <em>two</em> kinds of brain — and why did the one built for video games end up running all of AI?</p>
+            <p class="text-sm sm:text-base text-zinc-800 font-medium bg-white/90 p-4 rounded-xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181b]">We start from <b>what a computation even is</b>, meet the CPU (a few brilliant chefs), watch graphics invent the GPU (ten thousand line cooks), open both chips up transistor by transistor, and end at PhD level: warps, roofline models, tensor cores, FlashAttention, and why training a frontier model is really a <b>memory-bandwidth</b> problem wearing a math costume.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="selectEpisode(1)" class="comic-btn bg-[#7c3aed] hover:bg-violet-500 text-white font-comic-title text-2xl px-7 py-3 rounded-xl">▶ Start Episode 1</button>
+              <button onclick="enableReadAll()" class="comic-btn bg-white hover:bg-amber-100 text-zinc-900 font-extrabold text-sm sm:text-base px-5 py-3 rounded-xl">📜 Read the whole comic</button>
+            </div>
+            <div class="flex flex-wrap gap-4 text-xs font-bold text-zinc-800">
+              <span>🎈 101 intuition</span><span>🎓 CS-lecture depth</span><span>🔬 PhD formulas</span><span>🧪 2 interactive labs</span><span>🎓 Final quiz</span>
+            </div>
+          </div>
+          <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+            <div class="comic-box-sm bg-white rounded-xl p-4 text-center">
+              <div class="text-5xl">👨‍🍳</div>
+              <div class="font-comic-title text-lg mt-2">CAPTAIN CPU</div>
+              <div class="text-[11px] font-bold text-zinc-700">A few genius chefs.<br/>Any recipe, instantly.<br/>Latency champion.</div>
+            </div>
+            <div class="comic-box-sm bg-[#a5f3fc] rounded-xl p-4 text-center">
+              <div class="text-5xl">👩‍🍳👨‍🍳👩‍🍳</div>
+              <div class="font-comic-title text-lg mt-2">GENERAL GPU</div>
+              <div class="text-[11px] font-bold text-zinc-700">10,000 line cooks.<br/>One recipe, everyone.<br/>Throughput champion.</div>
+            </div>
+            <div class="comic-box-sm bg-[#fbcfe8] rounded-xl p-4 text-center">
+              <div class="text-5xl">🏭</div>
+              <div class="font-comic-title text-lg mt-2">MADAME MEMORY</div>
+              <div class="text-[11px] font-bold text-zinc-700">The warehouse.<br/>Everyone waits on her.<br/>The real boss fight.</div>
+            </div>
+            <div class="comic-box-sm bg-[#bbf7d0] rounded-xl p-4 text-center">
+              <div class="text-5xl">🤖</div>
+              <div class="font-comic-title text-lg mt-2">THE AI</div>
+              <div class="text-[11px] font-bold text-zinc-700">Trillions of identical<br/>multiply-adds.<br/>Guess who it hired?</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAB 1 -->
+      <section class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6">
+        <span class="bg-amber-300 text-zinc-900 font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 1 · THE GREAT RACE</span>
+        <h3 class="font-comic-title text-2xl sm:text-3xl text-white mt-2">Latency vs Throughput, live</h3>
+        <p class="text-sm text-zinc-300 mt-1">Same job, two kitchens. The CPU has <b>8 genius chefs</b> (10 tasks/sec each). The GPU has <b>10,000 line cooks</b> (1 task/sec each) but needs 2 seconds to shout the recipe to everyone (kernel-launch + data-transfer overhead). Drag the job size and watch who wins — and where the crossover is.</p>
+        <div class="grid sm:grid-cols-[1fr_auto] gap-4 items-center mt-4">
+          <input id="raceTasks" type="range" min="1" max="5" step="0.01" value="2" oninput="runRace()" aria-label="Number of tasks (log scale)">
+          <div class="font-mono-code text-amber-300 text-sm" id="raceLabel"></div>
+        </div>
+        <div class="space-y-3 mt-4 text-sm font-bold">
+          <div><div class="flex justify-between"><span>👨‍🍳 CPU (8 × 10/s)</span><span id="raceCpuTime" class="font-mono-code"></span></div>
+          <div class="h-6 bg-zinc-800 border-2 border-white rounded mt-1"><div id="raceCpuBar" class="h-full bg-[#4cc9f0] rounded-sm" style="width:10%"></div></div></div>
+          <div><div class="flex justify-between"><span>👩‍🍳 GPU (10,000 × 1/s + 2s overhead)</span><span id="raceGpuTime" class="font-mono-code"></span></div>
+          <div class="h-6 bg-zinc-800 border-2 border-white rounded mt-1"><div id="raceGpuBar" class="h-full bg-[#06d6a0] rounded-sm" style="width:10%"></div></div></div>
+          <p id="raceVerdict" class="text-amber-300"></p>
+        </div>
+      </section>
+
+      <div id="episodes"></div>
+
+      <section class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <button id="prevBtn" onclick="stepEpisode(-1)" class="comic-btn bg-zinc-800 hover:bg-zinc-700 text-white font-comic-title text-xl px-5 py-2.5 rounded-xl border-2 border-white">← Prev</button>
+        <div class="text-center">
+          <div id="pagerTitle" class="font-comic-title text-2xl text-amber-300">Cover</div>
+          <div id="pagerTeaser" class="text-xs sm:text-sm text-zinc-300 mt-0.5">Ready when you are.</div>
+        </div>
+        <button id="nextBtn" onclick="stepEpisode(1)" class="comic-btn bg-[#7c3aed] hover:bg-violet-500 text-white font-comic-title text-xl px-6 py-2.5 rounded-xl border-2 border-white">Next →</button>
+      </section>
+
+      <!-- LAB 2 -->
+      <section class="comic-box bg-white rounded-2xl p-5 sm:p-6">
+        <span class="bg-[#7c3aed] text-white font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 2 · THE ROOFLINE</span>
+        <h3 class="font-comic-title text-2xl sm:text-3xl mt-2">Are you compute-bound or memory-bound?</h3>
+        <p class="text-sm text-zinc-700 mt-1">Every kernel lives under a roof: <span class="font-mono-code font-bold">attainable FLOP/s = min(peak compute, arithmetic intensity × memory bandwidth)</span>. Arithmetic intensity = FLOPs done per byte fetched. Drag it and see which wall you hit.</p>
+        <div class="grid md:grid-cols-3 gap-5 mt-4 text-sm font-bold">
+          <label>Arithmetic intensity <span id="aiVal" class="font-mono-code text-violet-700"></span> FLOP/byte
+            <input id="aiSlider" type="range" min="-1" max="3" step="0.01" value="0.5" oninput="runRoofline()"></label>
+          <label>Memory bandwidth <span id="bwVal" class="font-mono-code text-violet-700"></span> TB/s
+            <input id="bwSlider" type="range" min="0.1" max="8" step="0.1" value="3" oninput="runRoofline()"></label>
+          <label>Peak compute <span id="pkVal" class="font-mono-code text-violet-700"></span> TFLOP/s
+            <input id="pkSlider" type="range" min="10" max="2000" step="10" value="500" oninput="runRoofline()"></label>
+        </div>
+        <div class="formula mt-4" id="roofOut"></div>
+        <p class="text-sm mt-3" id="roofVerdict"></p>
+      </section>
+
+      <section class="comic-box bg-white rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-[#7c3aed] text-white px-2.5 py-1 rounded">101 → CS → PhD Translator</span>
+            <h2 class="font-comic-title text-3xl sm:text-4xl mt-1">The Whole War on One Page</h2>
+          </div>
+          <button onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})" class="comic-btn bg-[#ffd166] hover:bg-amber-300 font-extrabold text-sm px-4 py-2 rounded-xl">🎓 Take the quiz</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse min-w-[720px]">
+            <thead><tr class="bg-amber-200">
+              <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">Idea</th>
+              <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🎈 101 Metaphor</th>
+              <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🎓 CS Concept</th>
+              <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🔬 PhD Formula</th>
+            </tr></thead>
+            <tbody id="translatorBody" class="[&_td]:p-3 [&_td]:border-2 [&_td]:border-zinc-900"></tbody>
+          </table>
+        </div>
+
+        <div id="quiz" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-comic-title text-2xl">🎓 POP QUIZ: CPU vs GPU SUPERPOWERS</h3>
+              <p class="text-xs font-bold text-zinc-600">Click an answer on each question.</p>
+            </div>
+            <div class="bg-zinc-900 text-amber-300 font-mono-code text-xs px-3 py-1.5 rounded-lg">Score: <span id="quizScore">0 / 6</span></div>
+          </div>
+          <div id="quizGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div class="text-sm space-y-2">
+          <div class="font-extrabold uppercase tracking-wider">📚 Further reading</div>
+          <ul class="list-disc pl-5 space-y-1 font-medium">
+            <li><a class="underline font-bold text-blue-700 hover:text-violet-700" target="_blank" rel="noopener noreferrer" href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/">NVIDIA CUDA C++ Programming Guide ↗</a> — warps, memory hierarchy, occupancy, from the source.</li>
+            <li><a class="underline font-bold text-blue-700 hover:text-violet-700" target="_blank" rel="noopener noreferrer" href="https://dl.acm.org/doi/10.1145/1498765.1498785">Roofline: An Insightful Visual Performance Model (Williams et al., 2009) ↗</a></li>
+            <li><a class="underline font-bold text-blue-700 hover:text-violet-700" target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2205.14135">FlashAttention (Dao et al., 2022) ↗</a> — IO-aware attention.</li>
+            <li><a class="underline font-bold text-blue-700 hover:text-violet-700" target="_blank" rel="noopener noreferrer" href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">ImageNet Classification with Deep CNNs (AlexNet, 2012) ↗</a> — the GPU moment.</li>
+            <li>Hennessy &amp; Patterson, <em>Computer Architecture: A Quantitative Approach</em> — the PhD bible behind Episodes 2, 4 and 5.</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bg-[#18181b] text-zinc-300 border-t-4 border-[#7c3aed] mt-4">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap justify-between gap-3 text-sm font-bold">
+      <span>⚡ CPU vs GPU — a comic by <a href="../" class="text-amber-300 underline">Nishant Rai</a></span>
+      <span class="flex gap-4">
+        <a href="../how-netflix-works/" class="hover:text-white">How Netflix Works</a>
+        <a href="../prompt-to-answer/" class="hover:text-white">How LLMs Work</a>
+        <a href="../reading/" class="hover:text-white">Reading log</a>
+      </span>
+    </div>
+  </footer>
+<script>
+function gridViz(cols, n, size, color, label) {
+  let cells = '';
+  for (let i = 0; i < n; i++) cells += `<div class="core" style="height:${size}px;background:${color};font-size:${size > 40 ? 13 : 8}px">${label || ''}</div>`;
+  return `<div class="core-grid" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>`;
+}
+function barsViz(rows) {
+  return rows.map(r => `<div class="flex items-center gap-2 text-xs font-bold my-1.5"><span class="w-28 shrink-0">${r[0]}</span><div class="lane" style="width:${r[1]}%;background:${r[2]}"></div><span class="font-mono-code">${r[3]}</span></div>`).join('');
+}
+const VIZ = {
+  chefs: `<div class="grid grid-cols-2 gap-4"><div><div class="font-comic-title text-center mb-2">CPU · 4 GENIUS CHEFS</div>${gridViz(2,4,64,'#4cc9f0','CORE')}</div><div><div class="font-comic-title text-center mb-2">GPU · 10,000 LINE COOKS</div>${gridViz(8,64,22,'#06d6a0','')}</div></div>`,
+  pipeline: barsViz([['Fetch',100,'#ffd166','get instruction'],['Decode',85,'#4cc9f0','what does it mean?'],['Execute',70,'#06d6a0','do the math'],['Memory',55,'#f472b6','load / store'],['Writeback',40,'#a78bfa','save result']]),
+  timeline: barsViz([['1980s arcade',20,'#ffd166','sprites & blitters'],['1996 · 3dfx Voodoo',40,'#4cc9f0','3D add-in card'],['1999 · GeForce 256',55,'#06d6a0','first "GPU"'],['2001 · shaders',70,'#f472b6','programmable!'],['2006 · CUDA',85,'#a78bfa','general compute'],['2012 · AlexNet',100,'#fb5607','AI takes over']]),
+  warp: `<div class="space-y-1.5">${[0,1,2,3].map(w => `<div class="flex items-center gap-2"><span class="text-xs font-bold w-16">Warp ${w}</span><div class="grid grid-cols-8 gap-1 flex-1">${Array.from({length:8},(_,i)=>`<div class="lane" style="background:${w===1&&i>4?'#e4e4e7':'#06d6a0'}"></div>`).join('')}</div></div>`).join('')}<p class="text-xs font-bold mt-2">32 lanes, 1 instruction. Grey lanes = diverged branch, sitting idle. (Shown: 8 of 32 lanes.)</p></div>`,
+  memory: barsViz([['Registers',18,'#06d6a0','~0 cycles · KBs'],['L1 / shared',32,'#4cc9f0','~30 cycles · 100s KB'],['L2 cache',50,'#ffd166','~200 cycles · MBs'],['HBM / DRAM',78,'#f472b6','~500+ cycles · GBs'],['SSD / network',100,'#fb5607','forever · TBs']]),
+  matrix: `<div class="grid grid-cols-3 gap-4 items-center text-center"><div>${gridViz(4,16,30,'#4cc9f0','a')}</div><div class="font-comic-title text-3xl">×</div><div>${gridViz(4,16,30,'#f472b6','b')}</div></div><p class="text-xs font-bold text-center mt-2">Every output cell = one dot product. A 4096×4096 multiply = 137 billion multiply-adds, all independent.</p>`,
+  roof: barsViz([['Vector add',15,'#fb5607','AI ≈ 0.08 · memory-bound'],['Attention decode',30,'#f472b6','AI ≈ 1–2 · memory-bound'],['GEMM 1024³',75,'#4cc9f0','AI ≈ 170 · near roof'],['GEMM 8192³',100,'#06d6a0','AI ≈ 1365 · compute-bound']]),
+  cluster: `<div class="grid grid-cols-4 gap-2">${Array.from({length:8},(_,i)=>`<div class="core" style="height:52px;background:${i%2?'#a78bfa':'#4cc9f0'};font-size:11px">GPU ${i}</div>`).join('')}</div><p class="text-xs font-bold text-center mt-2">8 GPUs, one model, constant all-reduce chatter over NVLink.</p>`
+};
+
+const EPISODES = [
+{
+  id:1, badge:'Episode 1', title:'First, What Is a Computation?', subtitle:'Instructions, Data, and the Two Ways to Be Fast', color:'#ffd166',
+  teaser:'Latency vs throughput — the idea the whole war is about.',
+  eli5:'A computer is a very obedient cook following a recipe (a program) on ingredients (data). There are two ways to finish dinner faster: hire one super-chef who chops at lightning speed, or hire ten thousand ordinary cooks who each chop one onion. If the recipe says "taste, then decide the seasoning, then taste again", only the super-chef helps — each step waits for the last. If you must chop a million onions, the army wins easily. That single distinction — one thing fast vs many things at once — is the entire CPU-vs-GPU story.',
+  undergrad:'A program is a sequence of instructions operating on data. Performance has two faces: latency (time for one task) and throughput (tasks per unit time). CPUs optimise latency with deep pipelines, big caches and speculative execution; GPUs optimise throughput with massive thread parallelism. Amdahl\'s law bounds speedup by the serial fraction: if 5% of a program is inherently sequential, no amount of parallelism beats 20×. Flynn\'s taxonomy calls CPUs SISD/MIMD machines and GPUs SIMT — one instruction stream driving many data lanes.',
+  adv:'Formally, speedup S(p) = 1 / ((1−f) + f/p) for parallel fraction f on p processors (Amdahl); Gustafson\'s law notes f grows with problem size, which is why AI workloads — whose matrices keep growing — keep feeding GPUs. The deeper constraint is data movement: moving a byte from DRAM costs ~100× the energy of a floating-point operation on it, so modern architecture is less about arithmetic than about keeping operands close to ALUs. Every design choice in later episodes is a trade in this latency–throughput–energy triangle.',
+  panels:[
+    { span:'lg:col-span-6', bg:'bg-[#ffd166]', captionTop:'Two kitchens, one dinner rush...', sfx:'CHOP! CHOP! 🔪', sfxColor:'bg-[#7c3aed] text-white', viz:'chefs',
+      bubbles:[{speaker:'Captain CPU',text:'I have 8 cores and each one is a genius. Give me any weird, branchy, unpredictable recipe — I\'ll improvise!',pos:'left'},{speaker:'General GPU',text:'Cute. I have ten thousand cooks. They\'re simple, but they all chop at the same instant.',pos:'right'}],
+      noteEli5:'🎈 101: CPU = few + brilliant. GPU = many + simple. Neither is "better" — it depends on the recipe.',
+      noteUndergrad:'🎓 CS: A modern CPU core might retire 4–8 instructions/cycle at ~4–5 GHz; a GPU SM runs 32-wide warps across 100+ SMs. Peak FLOPs differ by ~50–100×.',
+      noteAdv:'🔬 PhD: Transistor budget is the real currency. CPUs spend it on control logic (branch predictors, reorder buffers); GPUs spend it on ALUs and register files. Same silicon, opposite bets.' },
+    { span:'lg:col-span-6', bg:'bg-[#a5f3fc]', captionTop:'The catch: some steps must wait for other steps', sfx:'DEPENDENCY! ⛓️', sfxColor:'bg-zinc-900 text-amber-300', viz:'pipeline',
+      bubbles:[{speaker:'Nishant',text:'So why not run my whole laptop on the GPU army?',pos:'left'},{speaker:'Captain CPU',text:'Because your code is full of "if this, then that" — each decision depends on the last. My cooks would stand idle waiting for orders.',pos:'right'}],
+      noteEli5:'🎈 101: A million onions? Army. One soufflé with 40 dependent steps? Genius chef.',
+      noteUndergrad:'🎓 CS: Serial code is latency-bound; embarrassingly parallel code is throughput-bound. Real programs are a mix — hence heterogeneous computing.',
+      noteAdv:'🔬 PhD: Amdahl: with f=0.99 parallel, p=10,000 gives S≈91×, not 10,000×. The serial 1% becomes 91% of runtime. This is why CPU speed still gates GPU clusters.' },
+    { span:'lg:col-span-12', bg:'bg-[#86efac]', captionTop:'The one-sentence summary of this entire comic', sfx:'AHA! 💡', sfxColor:'bg-[#e11d48] text-white', viz:null,
+      bubbles:[{speaker:'Madame Memory',text:'And both of you spend most of your lives waiting for ME to deliver ingredients. Remember that. It becomes the plot twist in Episode 5.',pos:'left'}],
+      noteEli5:'🎈 101: Fast cooks, slow ingredient delivery = everyone standing around. Memory speed matters as much as math speed.',
+      noteUndergrad:'🎓 CS: This is the von Neumann bottleneck: compute has scaled far faster than memory bandwidth for 40 years (the "memory wall").',
+      noteAdv:'🔬 PhD: Energy per 64-bit DRAM access ≈ 100–1000 pJ vs ~1–10 pJ per FLOP. Data movement, not arithmetic, dominates cost — the premise of roofline analysis (Episode 5).' }
+  ]
+},
+{
+  id:2, badge:'Episode 2', title:'Inside Captain CPU', subtitle:'Pipelines, Speculation, and 50 Years of Latency Tricks', color:'#4cc9f0',
+  teaser:'How a few cores got absurdly smart.',
+  eli5:'A CPU core is a chef with a conveyor belt: while one dish is being plated, the next is already cooking and a third is being chopped. It even guesses what you\'ll order next and starts cooking early — and it\'s right 95% of the time. It keeps favourite ingredients on the counter (cache) so it rarely walks to the warehouse. All this cleverness exists for one goal: finish the next single instruction as soon as humanly possible.',
+  undergrad:'Each core runs fetch → decode → execute → memory → writeback as a deep pipeline (14–20+ stages), superscalar issue (4–8 instructions/cycle), out-of-order execution via a reorder buffer with hundreds of in-flight instructions, register renaming, and tournament/neural branch predictors (>95% accuracy). A cache hierarchy (L1 ~32–64KB, L2 ~1–2MB, L3 tens of MB) exploits temporal/spatial locality. SIMD units (AVX-512, NEON) add modest data parallelism: 8–16 floats per instruction.',
+  adv:'The CPU is a speculation machine: it maintains the illusion of sequential semantics while executing a dataflow graph extracted dynamically from the instruction stream. Precise exceptions, memory disambiguation, and store-to-load forwarding are enforced by the ROB and load/store queues. The cost: control logic dominates area and power, ILP saturates around 2–4 IPC on general code (Wall\'s limit), and single-thread performance has grown only ~10–20%/year since ~2005 — the end of Dennard scaling forced the multicore, then accelerator, era.',
+  panels:[
+    { span:'lg:col-span-6', bg:'bg-[#a5f3fc]', captionTop:'The conveyor belt inside every core', sfx:'PIPELINE! 🏭', sfxColor:'bg-[#7c3aed] text-white', viz:'pipeline',
+      bubbles:[{speaker:'Captain CPU',text:'I don\'t finish one instruction before starting the next. Five-plus are in flight at once, overlapped like an assembly line!',pos:'left'},{speaker:'General GPU',text:'And when a branch guesses wrong, you flush the whole belt. I\'ve seen it. It\'s not pretty.',pos:'right'}],
+      noteEli5:'🎈 101: Pipelining = laundry logic. Washer, dryer and folding all run at once on different loads.',
+      noteUndergrad:'🎓 CS: Pipeline hazards (data, control, structural) are solved with forwarding, stalls, and branch prediction. Deeper pipeline = higher clock, worse mispredict penalty (~15–20 cycles).',
+      noteAdv:'🔬 PhD: IPC × frequency = performance, but frequency is capped by power density (P ∝ CV²f, V no longer scales). Hence "dark silicon" and specialised accelerators.' },
+    { span:'lg:col-span-6', bg:'bg-[#fbcfe8]', captionTop:'The counter, the pantry, the warehouse', sfx:'CACHE HIT! 🎯', sfxColor:'bg-zinc-900 text-amber-300', viz:'memory',
+      bubbles:[{speaker:'Madame Memory',text:'Registers: instant. L1: a blink. DRAM: an eternity of ~500 cycles. Captain keeps his favourites close.',pos:'left'},{speaker:'Captain CPU',text:'90%+ of my accesses hit cache. That\'s not luck — that\'s locality, and prefetchers that learn your habits.',pos:'right'}],
+      noteEli5:'🎈 101: Cache = ingredients on the counter. Warehouse trips (RAM) are what actually slow dinner down.',
+      noteUndergrad:'🎓 CS: Cache lines are 64 bytes; spatial locality means fetching one float brings its 15 neighbours free. Average memory access time = hit time + miss rate × miss penalty.',
+      noteAdv:'🔬 PhD: Prefetching, replacement policies (LRU approximations, RRIP), and cache coherence (MESI/MOESI across cores) are where CPU architects earn their PhDs. Coherence traffic is why core counts can\'t grow forever.' },
+    { span:'lg:col-span-12', bg:'bg-[#fef08a]', captionTop:'Why the genius-chef strategy hit a wall (~2005)', sfx:'POWER WALL! 🔥', sfxColor:'bg-[#e11d48] text-white', viz:null,
+      bubbles:[{speaker:'Nishant',text:'If CPUs are so smart, why did clock speeds stop doubling?',pos:'left'},{speaker:'Captain CPU',text:'Physics. Faster clocks meant more voltage, more heat than a stove element per cm². So we went multicore… and then the world needed a different animal entirely.',pos:'right'}],
+      noteEli5:'🎈 101: One chef can only move so fast before catching fire. So we hired more chefs — then an army.',
+      noteUndergrad:'🎓 CS: Dennard scaling ended ~2005; the "free lunch" of faster single threads ended. Parallelism became mandatory, not optional.',
+      noteAdv:'🔬 PhD: Pollack\'s rule: performance ∝ √area for a core. Doubling a CPU core buys ~40%; doubling GPU lanes buys ~100% on parallel work. The economics were inevitable.' }
+  ]
+},
+{
+  id:3, badge:'Episode 3', title:'Graphics Invents the GPU', subtitle:'Pixels, Triangles, and the Accidental Supercomputer', color:'#06d6a0',
+  teaser:'How video games accidentally built the AI engine.',
+  eli5:'A screen is millions of pixels, and every pixel needs its colour computed 60 times a second. The beautiful secret: each pixel\'s calculation barely depends on its neighbours. That is a million-onion problem! In the 1990s, game cards took this job off the CPU. Then programmers realised the pixel cooks could be given other recipes — physics, then science, then neural networks. The GPU wasn\'t designed for AI. AI moved in because the kitchen was already built.',
+  undergrad:'Rendering pipelines transform vertices, rasterise triangles into fragments, and shade each fragment (lighting, textures) — massively data-parallel work. Fixed-function hardware (1996 3dfx Voodoo) became programmable vertex/pixel shaders (2001), then unified shader cores. NVIDIA coined "GPU" with GeForce 256 (1999). GPGPU hacks (2003–06) abused graphics APIs for compute; CUDA (2006/07) exposed the GPU as a general parallel processor. AlexNet (2012) trained on two GTX 580s and cut ImageNet error by ~10 points — the starting gun of deep learning.',
+  adv:'The graphics pipeline imposed the architecture: SIMT execution, texture units (→ cached read-only paths), framebuffer bandwidth hunger (→ wide memory interfaces, eventually HBM), and a programming model of kernels launched over index spaces. Tensor cores (Volta, 2017) were the first AI-specific silicon; each generation since (Ampere sparsity, Hopper TMA + FP8, Blackwell FP4) has bent the "graphics" chip further toward matrix math, while ray-tracing cores keep the gaming lineage alive on the same die.',
+  panels:[
+    { span:'lg:col-span-6', bg:'bg-[#86efac]', captionTop:'Every pixel, 60 times a second, independently', sfx:'2 MILLION PIXELS! 🖼️', sfxColor:'bg-[#7c3aed] text-white', viz:'chefs',
+      bubbles:[{speaker:'General GPU',text:'1920×1080 = 2,073,600 pixels. At 60 fps that\'s 124 million shading jobs a second. Captain, you were never going to do this alone.',pos:'left'},{speaker:'Captain CPU',text:'…I was happy to outsource. My genius is wasted on identical pixel math.',pos:'right'}],
+      noteEli5:'🎈 101: Pixels don\'t talk to each other. Perfect army work — the original GPU job.',
+      noteUndergrad:'🎓 CS: Vertex shading is per-vertex, fragment shading per-pixel; both are embarrassingly parallel maps over huge index spaces — exactly a kernel launch.',
+      noteAdv:'🔬 PhD: Rasterisation is a fixed-function traversal of triangle edges; the programmable shader cores it feeds became the general-purpose SMs. Graphics demanded bandwidth first: GDDR, then HBM stacks.' },
+    { span:'lg:col-span-6', bg:'bg-[#fef08a]', captionTop:'Thirty years from arcade to AI engine', sfx:'EVOLUTION! 🦖', sfxColor:'bg-zinc-900 text-amber-300', viz:'timeline',
+      bubbles:[{speaker:'Nishant',text:'Wait — CUDA is from 2006, but AI exploded in 2012?',pos:'left'},{speaker:'General GPU',text:'AlexNet. Two gaming cards, one neural network, and every researcher on Earth suddenly wanted my kitchen.',pos:'right'}],
+      noteEli5:'🎈 101: Games built the army. Scientists borrowed it. AI moved in permanently.',
+      noteUndergrad:'🎓 CS: Programmable shaders (2001) → GPGPU → CUDA/OpenCL → cuDNN (2014) → tensor cores (2017). Each step removed friction for non-graphics work.',
+      noteAdv:'🔬 PhD: The co-evolution matters: frameworks (PyTorch) compile to kernels targeting tensor-core MMA shapes; hardware roadmaps now follow model architectures (attention → FlashAttention-friendly SRAM sizes).' },
+    { span:'lg:col-span-12', bg:'bg-[#a5f3fc]', captionTop:'The plot twist', sfx:'IT WAS MATH ALL ALONG! 🤯', sfxColor:'bg-[#e11d48] text-white', viz:'matrix',
+      bubbles:[{speaker:'The AI',text:'Shading a pixel, simulating physics, training a transformer — underneath, we\'re all the same shape: huge grids of multiply-adds. I just brought the biggest grids.',pos:'left'}],
+      noteEli5:'🎈 101: Graphics and AI look different but eat the same food: giant tables of numbers, multiplied.',
+      noteUndergrad:'🎓 CS: A convolution or linear layer is a GEMM (general matrix multiply). >90% of training FLOPs are GEMMs — the GPU\'s home turf.',
+      noteAdv:'🔬 PhD: GEMM arithmetic intensity grows with matrix size (O(n) FLOP/byte for n×n), so big models are compute-bound and tensor cores shine; small-batch decode is the opposite (Episode 6).' }
+  ]
+},
+{
+  id:4, badge:'Episode 4', title:'Inside General GPU', subtitle:'Warps, SIMT, and Ten Thousand Simple Cores', color:'#a78bfa',
+  teaser:'Open the chip: SMs, warps, registers, tensor cores.',
+  eli5:'Inside the GPU are neighbourhoods (streaming multiprocessors), each with teams of 32 cooks (a warp) who must all do the same step at the same time — "everyone chop!" — each on their own onion. If half the team needs a different step ("only the red onions get peeled"), the others wait. That\'s the deal: incredible speed when everyone does the same thing, wasted effort when they disagree. Each cook also gets a big personal notebook (registers) so nobody queues for the warehouse.',
+  undergrad:'A GPU has 100+ SMs (streaming multiprocessors / compute units). Threads are grouped into warps of 32 (NVIDIA) / wavefronts of 64 (AMD) executing SIMT: one instruction, 32 data lanes, per-lane predication for branches. Thousands of resident threads per SM hide memory latency by warp switching at zero cost. The memory hierarchy: registers (256KB/SM) → shared memory/L1 (~256KB) → L2 (tens of MB) → HBM (tens of GB, TB/s). Tensor cores execute small matrix-multiply-accumulate tiles (e.g. 16×16×16) per instruction.',
+  adv:'Occupancy = resident warps / max warps, limited by registers/thread, shared memory/block, and block slots; but peak performance often needs only enough occupancy to saturate latency hiding (Little\'s law: concurrency = bandwidth × latency). Warp divergence serialises branch paths; memory coalescing requires lanes to touch contiguous addresses to merge into few cache-line transactions. Modern SMs add async copy (TMA), warp-specialisation (producer/consumer warps), and FP8/FP4 tensor paths — the hardware now mirrors the structure of transformer kernels.',
+  panels:[
+    { span:'lg:col-span-6', bg:'bg-[#ddd6fe]', captionTop:'32 cooks, one shouted instruction', sfx:'SIMT! 📣', sfxColor:'bg-[#7c3aed] text-white', viz:'warp',
+      bubbles:[{speaker:'General GPU',text:'My warps march in lockstep. Same instruction, 32 different data items. That\'s how I afford ten thousand cooks — one foreman per 32!',pos:'left'},{speaker:'Captain CPU',text:'And when lanes disagree on an if-statement, half your army idles. Divergence, I believe you call it.',pos:'right'}],
+      noteEli5:'🎈 101: One instruction shared by 32 cooks = cheap control, huge throughput — as long as they agree.',
+      noteUndergrad:'🎓 CS: SIMT ≠ SIMD: lanes have individual program counters logically, but hardware executes converged paths together; divergent paths serialise with inactive lanes masked off.',
+      noteAdv:'🔬 PhD: Independent thread scheduling (Volta+) lets lanes progress separately for fine-grained synchronisation, at the cost of more complex reconvergence. Divergence within a warp is pure waste; across warps it\'s free.' },
+    { span:'lg:col-span-6', bg:'bg-[#fbcfe8]', captionTop:'Hiding the warehouse wait with sheer numbers', sfx:'LATENCY HIDING! 🎭', sfxColor:'bg-zinc-900 text-amber-300', viz:'memory',
+      bubbles:[{speaker:'Madame Memory',text:'My HBM delivery takes ~500 cycles. Captain stalls. The General just switches to another warp that already has its ingredients.',pos:'left'},{speaker:'General GPU',text:'I don\'t make memory faster. I make waiting irrelevant — thousands of threads deep.',pos:'right'}],
+      noteEli5:'🎈 101: CPU avoids waiting (cache, prediction). GPU outnumbers waiting (more threads than delays).',
+      noteUndergrad:'🎓 CS: Zero-cost warp switching on stall is the GPU\'s core trick; it trades cache area for thread state (huge register files).',
+      noteAdv:'🔬 PhD: Required concurrency = bandwidth × latency. At 3 TB/s and ~700ns, ~2 MB must be in flight; register files + shared memory across SMs provide exactly that staging.' },
+    { span:'lg:col-span-12', bg:'bg-[#86efac]', captionTop:'Tensor cores: the AI special forces', sfx:'MMA! 💥', sfxColor:'bg-[#e11d48] text-white', viz:'matrix',
+      bubbles:[{speaker:'The AI',text:'Regular cores do one multiply-add at a time. Tensor cores swallow a whole 16×16 tile per instruction. That\'s my favourite restaurant in the building.',pos:'left'},{speaker:'General GPU',text:'FP16, BF16, FP8, even FP4 — smaller numbers, more per bite, as long as accuracy survives. That trade is Episode 6.',pos:'right'}],
+      noteEli5:'🎈 101: Tensor cores are cooks who chop a whole crate per swing — but only crate-shaped jobs (matrices).',
+      noteUndergrad:'🎓 CS: MMA instructions (wmma/mma.sync) multiply fragments held in registers across a warp; libraries (cuBLAS, CUTLASS) tile GEMMs to feed them.',
+      noteAdv:'🔬 PhD: Peak tensor throughput is only reachable with large tiles, swizzled shared-memory layouts avoiding bank conflicts, and software pipelining of TMA loads — the craft of kernel engineering.' }
+  ]
+}
+,
+{
+  id:5, badge:'Episode 5', title:'The Memory Wall', subtitle:'Bandwidth, Roofline, and Why Data Movement Is King', color:'#fb5607',
+  teaser:'The boss fight both chips keep losing.',
+  eli5:'Here\'s the secret nobody puts on the box: the cooks are rarely the bottleneck — the ingredient deliveries are. A GPU can do a trillion calculations a second, but if the numbers arrive slowly, ten thousand cooks just stand there holding knives. So engineers ask one question about every job: "for each truckload of ingredients, how much cooking do we get?" Lots of cooking per truckload = great. One chop per truckload = disaster.',
+  undergrad:'Arithmetic intensity I = FLOPs / bytes moved. The roofline model caps performance at min(peak FLOPs, I × bandwidth). Elementwise ops (vector add: I≈0.08) are hopelessly memory-bound; large GEMMs (I in the hundreds) are compute-bound. HBM stacks deliver TB/s via thousands of wide, slow pins next to the die; PCIe (~64 GB/s) and even NVLink (~900 GB/s per GPU) are far slower, so host↔device and GPU↔GPU transfers must be minimised and overlapped.',
+  adv:'The ridge point I* = peak/bandwidth (e.g. 500 TFLOP/s ÷ 3 TB/s ≈ 167 FLOP/byte) separates regimes; most inference decode sits far left of it. Optimisations are all intensity-raising: kernel fusion (keep intermediates in registers/SRAM), tiling for data reuse, quantisation (fewer bytes per weight), sparsity, and IO-aware algorithms like FlashAttention that recompute instead of materialising N×N matrices in HBM. The hierarchy is an energy hierarchy too — SRAM access is ~100× cheaper than DRAM.',
+  panels:[
+    { span:'lg:col-span-6', bg:'bg-[#fed7aa]', captionTop:'Cooking per truckload: arithmetic intensity', sfx:'ROOFLINE! 🏠', sfxColor:'bg-[#7c3aed] text-white', viz:'roof',
+      bubbles:[{speaker:'Madame Memory',text:'Vector add: fetch 12 bytes, do 1 flop. My trucks arrive, your army does one chop, trucks leave. Embarrassing.',pos:'left'},{speaker:'General GPU',text:'But a big matrix multiply reuses each number thousands of times. Same trucks, a feast of math.',pos:'right'}],
+      noteEli5:'🎈 101: Reuse is everything. Ingredients used once = delivery-bound. Used 1,000 times = cooking-bound.',
+      noteUndergrad:'🎓 CS: Try Lab 2 below the episodes: slide intensity and watch the attainable FLOP/s slam into the bandwidth roof.',
+      noteAdv:'🔬 PhD: Roofline is an upper bound, not a prediction — latency, occupancy and instruction mix pull real kernels below it. Hierarchical rooflines (per cache level) diagnose where.' },
+    { span:'lg:col-span-6', bg:'bg-[#a5f3fc]', captionTop:'The roads between chips', sfx:'BOTTLENECK! 🚚', sfxColor:'bg-zinc-900 text-amber-300', viz:'cluster',
+      bubbles:[{speaker:'Captain CPU',text:'I feed the General over PCIe. Sixty-four gigabytes a second. She eats three terabytes a second. Do the maths on who waits.',pos:'left'},{speaker:'General GPU',text:'Hence: keep data resident on me, batch everything, and overlap transfers with compute. Amateurs copy; professionals stream.',pos:'right'}],
+      noteEli5:'🎈 101: The road to the GPU is a country lane; inside the GPU is a motorway. Don\'t commute for every chop.',
+      noteUndergrad:'🎓 CS: Pinned memory, async copies and CUDA streams overlap H2D/D2H transfers with kernels; unified memory page-faults can silently destroy performance.',
+      noteAdv:'🔬 PhD: Multi-GPU training adds collectives: ring all-reduce moves 2(n−1)/n × data per GPU; at scale, interconnect topology (NVLink domains, InfiniBand) shapes parallelisation strategy itself.' },
+    { span:'lg:col-span-12', bg:'bg-[#fef08a]', captionTop:'The moral both chips learned', sfx:'MOVE LESS, REUSE MORE! ♻️', sfxColor:'bg-[#e11d48] text-white', viz:null,
+      bubbles:[{speaker:'Nishant',text:'So the fastest chip is the one that moves the least data?',pos:'left'},{speaker:'Madame Memory',text:'Now you understand modern computer architecture, darling.',pos:'right'}],
+      noteEli5:'🎈 101: Math is cheap. Moving numbers is expensive. Every trick in Episodes 6–7 is about moving less.',
+      noteUndergrad:'🎓 CS: Cache blocking, fusion, and mixed precision are all data-movement optimisations wearing different hats.',
+      noteAdv:'🔬 PhD: This is why SRAM capacity per SM and HBM bandwidth — not raw FLOPs — headline AI accelerator datasheets, and why 3D-stacked memory is the industry\'s obsession.' }
+  ]
+},
+{
+  id:6, badge:'Episode 6', title:'AI Moves Into the Kitchen', subtitle:'Training, Inference, and the Matrix-Multiply Economy', color:'#06d6a0',
+  teaser:'Why neural networks are the GPU\'s perfect customer.',
+  eli5:'A neural network is mostly one operation repeated astronomically: multiply big tables of numbers and add them up. Training means doing that forwards, then backwards to fix mistakes, billions of times. Inference — answering your prompt — is the same tables, but one word at a time, which means re-reading the entire cookbook for every single word. That\'s why generating text feels slower than reading it, and why AI companies buy GPUs by the warehouse.',
+  undergrad:'Training = forward pass + backward pass (gradients) + optimiser step; cost ≈ 6·N·D FLOPs for N parameters, D tokens. Mixed precision (BF16/FP16 compute, FP32 master weights) feeds tensor cores. Inference splits into prefill (parallel over prompt, compute-bound) and decode (sequential per token, memory-bound: each step streams all weights from HBM). The KV cache trades memory for recompute. Batching amortises weight reads across users; quantisation (INT8/FP8/INT4) shrinks bytes per weight.',
+  adv:'Decode arithmetic intensity ≈ batch size (each weight byte is reused once per sequence), so single-user decode sits far below the ridge point — tokens/sec ≈ bandwidth ÷ model bytes, a hard physical ceiling. Speculative decoding, continuous batching, paged KV cache (vLLM), and FlashAttention (tiling attention in SRAM, online softmax, O(N) HBM traffic instead of O(N²)) are all attacks on this bound. Training at scale adds tensor/pipeline/data parallelism and ZeRO sharding; MFU (model FLOPs utilisation) of 40–55% is considered excellent.',
+  panels:[
+    { span:'lg:col-span-6', bg:'bg-[#86efac]', captionTop:'Training: the feast that never ends', sfx:'6ND FLOPS! 🔥', sfxColor:'bg-[#7c3aed] text-white', viz:'matrix',
+      bubbles:[{speaker:'The AI',text:'Train me on a trillion tokens and I\'ll do roughly 6 × parameters × tokens operations. For a 70B model that\'s ~10²³ FLOPs. Bring a power station.',pos:'left'},{speaker:'General GPU',text:'And I\'ll do it in BF16 on tensor cores, thousands of me in a cluster, for weeks. This is why I cost what I cost.',pos:'right'}],
+      noteEli5:'🎈 101: Training = cooking the same enormous banquet millions of times, tasting and adjusting each round.',
+      noteUndergrad:'🎓 CS: Backprop costs ~2× the forward pass; total ≈6ND. Gradient checkpointing trades recompute for activation memory.',
+      noteAdv:'🔬 PhD: Scaling laws (Chinchilla) set compute-optimal N vs D; beyond that, loss falls as a power law in compute — the economic engine behind ever-larger clusters.' },
+    { span:'lg:col-span-6', bg:'bg-[#fbcfe8]', captionTop:'Inference decode: re-reading the cookbook per word', sfx:'MEMORY-BOUND! 🐌', sfxColor:'bg-zinc-900 text-amber-300', viz:'roof',
+      bubbles:[{speaker:'Nishant',text:'Why does the chatbot type one word at a time so slowly?',pos:'left'},{speaker:'Madame Memory',text:'Each word requires streaming every weight past the cooks. A 70B model in FP16 is 140 GB per word. My bandwidth is the speed limit, not the math.',pos:'right'}],
+      noteEli5:'🎈 101: Reading your prompt = parallel feast. Writing the reply = one word, whole cookbook, repeat.',
+      noteUndergrad:'🎓 CS: Prefill is compute-bound (big GEMMs); decode is bandwidth-bound (GEMV-like). Batching many users raises intensity linearly.',
+      noteAdv:'🔬 PhD: KV cache size = 2·layers·kv_heads·head_dim·seq·batch·bytes — often larger than the weights at long context, capping batch size and thus throughput.' },
+    { span:'lg:col-span-12', bg:'bg-[#a5f3fc]', captionTop:'The tricks that cheat the speed limit', sfx:'FLASHATTENTION! ⚡', sfxColor:'bg-[#e11d48] text-white', viz:null,
+      bubbles:[{speaker:'General GPU',text:'Quantise weights to 4 bits: quarter the truckloads. Fuse kernels: never send intermediates to the warehouse. Speculative decoding: guess 5 words, verify in parallel.',pos:'left'},{speaker:'The AI',text:'Every serving breakthrough of the last three years is a memory trick in a trench coat.',pos:'right'}],
+      noteEli5:'🎈 101: Smaller numbers, fewer trips, smarter guessing — that\'s how chatbots got fast.',
+      noteUndergrad:'🎓 CS: INT4 weight-only quantisation (GPTQ/AWQ) ~4× decode speedup at small quality cost; FP8 training with scaling factors is now standard.',
+      noteAdv:'🔬 PhD: FlashAttention\'s insight is IO-complexity: exact attention with O(N²d²/M) HBM accesses (M = SRAM size) via tiling + online softmax — algorithm design against the memory hierarchy.' }
+  ]
+},
+{
+  id:7, badge:'Episode 7', title:'PhD Level: The Kernel Engineer\'s Craft', subtitle:'Occupancy, Coalescing, Fusion, and Scaling Laws', color:'#f472b6',
+  teaser:'Where 10× speedups hide.',
+  eli5:'At the deepest level, making a GPU fast is choreography: making sure every cook has ingredients within arm\'s reach, nobody queues at the same shelf, and the trucks never stop. Two programs doing identical math can differ 10× in speed purely from how they arrange the kitchen. This is why a handful of kernel engineers are worth their weight in GPUs.',
+  undergrad:'Kernel optimisation levers: coalesced global accesses (lanes touch contiguous addresses), shared-memory tiling with swizzling to avoid bank conflicts, register blocking, vectorised loads (float4), occupancy tuning, kernel fusion to cut HBM round-trips, and choosing launch configs (block size, grid) to fill SMs. Tools: Nsight Compute profiling, roofline per kernel, CUTLASS/Triton for GEMM-class kernels without hand-written SASS.',
+  adv:'The frontier: warp-specialised persistent kernels (producer warps feed TMA loads, consumer warps run MMA), ping-pong scheduling across warpgroups, cluster-level distributed shared memory, and compiler stacks (Triton, TorchInductor) generating fused kernels automatically. At cluster scale: communication-computation overlap, gradient compression, and topology-aware sharding. The research question underneath everything: how to keep tensor cores fed when arithmetic intensity of real workloads keeps falling.',
+  panels:[
+    { span:'lg:col-span-6', bg:'bg-[#fbcfe8]', captionTop:'Same math, 10× apart: memory access patterns', sfx:'COALESCE! 🧲', sfxColor:'bg-[#7c3aed] text-white', viz:'warp',
+      bubbles:[{speaker:'General GPU',text:'If my 32 lanes read 32 neighbouring addresses, Madame sends ONE truck. If they read scattered addresses — 32 trucks, same data.',pos:'left'},{speaker:'Madame Memory',text:'I deliver in 128-byte cache lines, darling. Order accordingly.',pos:'right'}],
+      noteEli5:'🎈 101: Neighbours ordering together = one delivery. Scattered orders = traffic jam.',
+      noteUndergrad:'🎓 CS: Coalescing, structure-of-arrays layouts, and avoiding shared-memory bank conflicts are the first three rules of CUDA.',
+      noteAdv:'🔬 PhD: L2 persistence policies, access-policy windows, and swizzled tile layouts exist to keep reuse inside the hierarchy — measured in achieved vs peak bandwidth.' },
+    { span:'lg:col-span-6', bg:'bg-[#ddd6fe]', captionTop:'Fusion: never let intermediates leave the kitchen', sfx:'FUSE IT! 🔗', sfxColor:'bg-zinc-900 text-amber-300', viz:'memory',
+      bubbles:[{speaker:'Nishant',text:'Why does PyTorch compile mode speed things up so much?',pos:'left'},{speaker:'Captain CPU',text:'It fuses ten small ops into one kernel. Intermediates live in registers instead of commuting to HBM ten times.',pos:'right'}],
+      noteEli5:'🎈 101: Chop, season, and plate at the same station instead of shipping the onion across town between steps.',
+      noteUndergrad:'🎓 CS: Elementwise chains are pure bandwidth waste unfused; fusion raises arithmetic intensity for free. TorchInductor/Triton automate this.',
+      noteAdv:'🔬 PhD: Fusion is bounded by register pressure and occupancy; the compiler\'s job is a constrained optimisation over tiling, fusion, and scheduling — an active research area.' },
+    { span:'lg:col-span-12', bg:'bg-[#86efac]', captionTop:'Scaling to a warehouse of GPUs', sfx:'ALL-REDUCE! 🌐', sfxColor:'bg-[#e11d48] text-white', viz:'cluster',
+      bubbles:[{speaker:'The AI',text:'One GPU trains me in years. Ten thousand train me in weeks — if they can synchronise gradients without spending their lives gossiping.',pos:'left'},{speaker:'General GPU',text:'Ring all-reduce, ZeRO sharding, pipeline bubbles… cluster choreography is its own PhD.',pos:'right'}],
+      noteEli5:'🎈 101: Ten thousand kitchens, one recipe, constant phone calls to stay in sync. The calls become the bottleneck.',
+      noteUndergrad:'🎓 CS: Data parallel replicates the model; tensor parallel splits layers (needs NVLink); pipeline parallel splits stages (bubble overhead).',
+      noteAdv:'🔬 PhD: MFU ~50% means half the purchased FLOPs are lost to communication, bubbles and recompute — closing that gap is worth billions and drives co-design of networks and models.' }
+  ]
+},
+{
+  id:8, badge:'Episode 8', title:'The Verdict & The Future', subtitle:'Heterogeneous Everything', color:'#ffd166',
+  teaser:'Neither chip won. The system did.',
+  eli5:'So who won the war? Nobody — they merged. Your phone, laptop and every AI datacentre now run a team: CPU for decisions, GPU for the parallel feast, plus specialist cousins for video, security and AI. The real lesson isn\'t CPU vs GPU. It\'s that the shape of your problem chooses your hardware — and the winning move is matching the kitchen to the recipe.',
+  undergrad:'Modern SoCs and servers are heterogeneous: CPU + GPU + NPU/TPU + DSP + media engines, unified memory, and compilers routing work to the right unit. Apple Silicon\'s unified memory, AMD APUs, NVIDIA Grace-Blackwell superchips (CPU+GPU on one coherent fabric) all blur the boundary. The programming challenge shifts to scheduling, data placement, and portable abstractions (Triton, MLIR, SYCL).',
+  adv:'Open frontiers: near-memory and in-memory compute, chiplet disaggregation with UCIe, photonic interconnects, analog/mixed-signal matmul, and sparsity as a first-class citizen. The constraint stack — energy per byte, HBM supply, power delivery (~100kW+ racks) — now shapes model architecture itself: mixture-of-experts, state-space models, and retrieval all trade FLOPs against memory traffic. Architecture and algorithms have fully merged into one discipline.',
+  panels:[
+    { span:'lg:col-span-6', bg:'bg-[#fef08a]', captionTop:'The team photo', sfx:'HETEROGENEOUS! 🤝', sfxColor:'bg-[#7c3aed] text-white', viz:'chefs',
+      bubbles:[{speaker:'Captain CPU',text:'I run the OS, the logic, the decisions — and I launch her kernels.',pos:'left'},{speaker:'General GPU',text:'And I do the trillion identical operations he\'d die doing. We\'re not rivals. We\'re organs.',pos:'right'}],
+      noteEli5:'🎈 101: Brain for thinking, army for lifting. Every device you own has both.',
+      noteUndergrad:'🎓 CS: Amdahl\'s law at system level: the serial CPU fraction and transfer overheads cap end-to-end speedup — profile before you port.',
+      noteAdv:'🔬 PhD: Coherent CPU-GPU fabrics (NVLink-C2C, CXL) attack the transfer term directly; the endgame is one memory system, many compute personalities.' },
+    { span:'lg:col-span-6', bg:'bg-[#a5f3fc]', captionTop:'What to remember when you write code', sfx:'PROFILE FIRST! 📊', sfxColor:'bg-zinc-900 text-amber-300', viz:'roof',
+      bubbles:[{speaker:'Nishant',text:'Give me the checklist.',pos:'left'},{speaker:'Madame Memory',text:'Is it parallel? Is it big? Does data get reused? Can it stay resident? Four yeses — send it to the General.',pos:'right'}],
+      noteEli5:'🎈 101: Parallel + big + reused + resident = GPU. Small, branchy, chatty = CPU.',
+      noteUndergrad:'🎓 CS: Estimate arithmetic intensity before writing a kernel; if I < 1, think fusion/quantisation before thinking FLOPs.',
+      noteAdv:'🔬 PhD: The roofline ridge point keeps rising (compute grows faster than bandwidth), so tomorrow\'s kernels must be even more intensity-rich — algorithm design follows.' },
+    { span:'lg:col-span-12', bg:'bg-[#86efac]', captionTop:'Final panel', sfx:'THE END? NEVER. 🚀', sfxColor:'bg-[#e11d48] text-white', viz:null,
+      bubbles:[{speaker:'The AI',text:'I was trained by an army built for video games, fed by a warehouse, directed by a genius chef. Now go take the quiz and prove you can run the kitchen.',pos:'left'}],
+      noteEli5:'🎈 101: You now know why your games and your chatbot run on the same chip.',
+      noteUndergrad:'🎓 CS: Next steps: write a CUDA/Triton kernel, profile it with Nsight, and watch your own roofline.',
+      noteAdv:'🔬 PhD: Next steps: Hennessy & Patterson ch. 4–5, the CUDA guide\'s performance chapter, and one FlashAttention re-read with fresh eyes.' }
+  ]
+}
+];
+
+const TRANSLATOR = [
+  ['Latency vs throughput','One soufflé fast vs a million onions','CPU optimises latency; GPU throughput','S(p)=1/((1−f)+f/p)'],
+  ['Parallelism','Army of line cooks','SIMT warps of 32 lanes','Occupancy & Little\'s law: concurrency = BW × latency'],
+  ['Memory hierarchy','Counter → pantry → warehouse','Registers → SRAM → L2 → HBM','AMAT = hit + miss-rate × penalty'],
+  ['Arithmetic intensity','Cooking per truckload','FLOPs per byte moved','P ≤ min(P_peak, I × BW)'],
+  ['Matrix multiply','Every cook, one dot product','GEMM on tensor cores','I ≈ O(n) for n×n; MMA tiles 16³'],
+  ['AI training','Banquet, taste, adjust, repeat','Forward + backward + optimiser','FLOPs ≈ 6·N·D; MFU 40–55% is great'],
+  ['AI inference','Re-read cookbook per word','Prefill compute-bound; decode BW-bound','tok/s ≤ BW ÷ model bytes; KV = 2·L·H·d·S·B'],
+  ['Scaling out','10,000 kitchens phoning each other','Data/tensor/pipeline parallel','Ring all-reduce: 2(n−1)/n × data']
+];
+
+const QUIZ = [
+  { q:'A job is 1 million independent pixel calculations. Who wins?', options:['CPU — it is smarter','GPU — massive parallelism','Whoever has more RAM'], answer:1, why:'Independent + huge = throughput problem. GPU territory.' },
+  { q:'Why does a GPU hide memory latency instead of avoiding it?', options:['Its memory is instant','Thousands of threads switch in when others stall','It has no memory'], answer:1, why:'Warp switching at zero cost: waiting threads are swapped for ready ones.' },
+  { q:'A kernel does 1 FLOP per 100 bytes fetched. It is…', options:['Compute-bound','Memory-bound','Latency-bound only'], answer:1, why:'Intensity 0.01 FLOP/byte sits far left of the roofline ridge.' },
+  { q:'LLM decode (one token at a time) is slow mainly because…', options:['The math is too hard','All weights stream from HBM per token','CPUs interfere'], answer:1, why:'Decode intensity ≈ batch size; bandwidth is the ceiling.' },
+  { q:'Warp divergence means…', options:['GPUs disagree with CPUs','Lanes in a warp take different branches and serialise','Memory runs out'], answer:1, why:'Divergent paths execute one after another with lanes masked off.' },
+  { q:'FlashAttention is faster mainly because it…', options:['Uses approximate math','Avoids HBM round-trips via SRAM tiling','Skips attention'], answer:1, why:'Exact attention, IO-aware: O(N) HBM traffic instead of O(N²).' }
+];
+
+let currentEpisode = 0;
+let readAllMode = false;
+let depthMode = 'eli5';
+const quizAnswers = {};
+
+function depthBlocks(ep) {
+  const blocks = [
+    ['eli5','🎈 101', ep.eli5, 'bg-amber-100'],
+    ['undergrad','🎓 CS Lecture', ep.undergrad, 'bg-sky-100'],
+    ['adv','🔬 PhD', ep.adv, 'bg-violet-100']
+  ];
+  return blocks.filter(b => depthMode === 'all' || depthMode === b[0])
+    .map(b => `<div class="depth-note ${b[3]}"><b>${b[1]}:</b> ${b[2]}</div>`).join('');
+}
+function panelNote(p) {
+  const notes = [['eli5',p.noteEli5,'bg-amber-100'],['undergrad',p.noteUndergrad,'bg-sky-100'],['adv',p.noteAdv,'bg-violet-100']];
+  return notes.filter(n => depthMode === 'all' || depthMode === n[0])
+    .map(n => `<div class="depth-note ${n[2]}">${n[1]}</div>`).join('');
+}
+function renderEpisodes() {
+  const list = readAllMode ? EPISODES : EPISODES.filter(e => e.id === currentEpisode);
+  document.getElementById('cover').style.display = (readAllMode || currentEpisode === 0) ? '' : 'none';
+  document.getElementById('episodes').innerHTML = list.map(ep => `
+    <section class="comic-box bg-white rounded-2xl p-6 sm:p-8 space-y-6" id="ep-${ep.id}">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-900 px-2.5 py-1 rounded border-2 border-zinc-900" style="background:${ep.color}">${ep.badge}</span>
+        <h2 class="font-comic-title text-4xl sm:text-5xl mt-2">${ep.title}</h2>
+        <p class="font-bold text-zinc-600">${ep.subtitle}</p>
+      </div>
+      <div class="space-y-3">${depthBlocks(ep)}</div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        ${ep.panels.map(p => `
+        <article class="${p.span} comic-box-sm ${p.bg} rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="narrator-box bg-white">${p.captionTop}</span>
+            <span class="sfx-badge animate-sfx ${p.sfxColor} px-2.5 py-0.5 text-lg">${p.sfx}</span>
+          </div>
+          ${p.viz ? `<div class="viz">${VIZ[p.viz]}</div>` : ''}
+          ${p.bubbles.map(b => `<div class="speech-bubble ${b.pos === 'right' ? 'tail-right ml-8' : 'mr-8'}"><span class="text-xs uppercase tracking-wider text-violet-700">${b.speaker}: </span>${b.text}</div>`).join('')}
+          <div class="space-y-2 pt-2">${panelNote(p)}</div>
+        </article>`).join('')}
+      </div>
+    </section>`).join('');
+  const ep = EPISODES.find(e => e.id === currentEpisode);
+  document.getElementById('pagerTitle').textContent = readAllMode ? 'Full Scroll' : (ep ? `${ep.badge} · ${ep.title}` : 'Cover');
+  document.getElementById('pagerTeaser').textContent = readAllMode ? 'All 8 episodes, top to bottom.' : (ep ? ep.teaser : 'Ready when you are.');
+  document.getElementById('currentEpBadge').textContent = readAllMode ? 'All' : (ep ? ep.badge : 'Cover');
+  document.getElementById('nextBtn').textContent = (!readAllMode && currentEpisode >= 8) ? '🎓 Quiz ↓' : 'Next →';
+}
+function selectEpisode(n) {
+  readAllMode = false; currentEpisode = n; renderEpisodes();
+  document.getElementById('drawer').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function enableReadAll() {
+  readAllMode = true; renderEpisodes();
+  document.getElementById('drawer').classList.add('hidden');
+  document.getElementById('episodes').scrollIntoView({ behavior: 'smooth' });
+}
+function stepEpisode(d) {
+  if (readAllMode) { selectEpisode(d > 0 ? 1 : 0); return; }
+  if (d > 0 && currentEpisode >= 8) { document.getElementById('quiz').scrollIntoView({ behavior: 'smooth' }); return; }
+  selectEpisode(Math.min(8, Math.max(0, currentEpisode + d)));
+}
+function toggleDrawer() { document.getElementById('drawer').classList.toggle('hidden'); }
+function setDepthMode(mode) {
+  depthMode = mode;
+  const map = { eli5:'depthBtnEli5', undergrad:'depthBtnUndergrad', adv:'depthBtnAdv', all:'depthBtnAll' };
+  Object.entries(map).forEach(([m, id]) => {
+    const el = document.getElementById(id);
+    el.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition ' + (m === mode ? 'bg-amber-300 text-zinc-900' : 'text-zinc-300 hover:text-white');
+  });
+  renderEpisodes();
+}
+document.getElementById('drawerGrid').innerHTML = EPISODES.map(ep =>
+  `<button onclick="selectEpisode(${ep.id})" class="text-left bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-2">
+     <span class="text-amber-300 text-[11px] font-extrabold uppercase">${ep.badge}</span>
+     <span class="block text-white text-xs font-bold leading-snug">${ep.title}</span>
+   </button>`).join('');
+document.getElementById('translatorBody').innerHTML = TRANSLATOR.map(r =>
+  `<tr><td class="font-bold">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="font-mono-code text-xs">${r[3]}</td></tr>`).join('');
+
+function renderQuiz() {
+  let score = 0;
+  document.getElementById('quizGrid').innerHTML = QUIZ.map((q, qi) => {
+    const picked = quizAnswers[qi];
+    if (picked === q.answer) score++;
+    return `<div class="comic-box-sm bg-amber-50 rounded-xl p-4 space-y-2">
+      <p class="font-extrabold">${qi + 1}. ${q.q}</p>
+      ${q.options.map((o, oi) => {
+        let cls = 'bg-white hover:bg-amber-100';
+        if (picked !== undefined && oi === q.answer) cls = 'bg-emerald-300';
+        else if (picked === oi) cls = 'bg-rose-300';
+        return `<button onclick="answerQuiz(${qi},${oi})" class="block w-full text-left border-2 border-zinc-900 rounded-lg px-3 py-2 text-sm font-bold ${cls}">${o}</button>`;
+      }).join('')}
+      ${picked !== undefined ? `<p class="text-sm font-medium">${picked === q.answer ? '✅' : '❌'} ${q.why}</p>` : ''}
+    </div>`;
+  }).join('');
+  document.getElementById('quizScore').textContent = `${score} / ${QUIZ.length}`;
+}
+function answerQuiz(qi, oi) { quizAnswers[qi] = oi; renderQuiz(); }
+
+function runRace() {
+  const tasks = Math.round(Math.pow(10, parseFloat(document.getElementById('raceTasks').value)));
+  const cpu = tasks / (8 * 10);
+  const gpu = 2 + tasks / 10000;
+  const max = Math.max(cpu, gpu);
+  document.getElementById('raceLabel').textContent = tasks.toLocaleString() + ' tasks';
+  document.getElementById('raceCpuTime').textContent = cpu < 1 ? (cpu * 1000).toFixed(0) + ' ms' : cpu.toFixed(1) + ' s';
+  document.getElementById('raceGpuTime').textContent = gpu.toFixed(2) + ' s';
+  document.getElementById('raceCpuBar').style.width = Math.max(2, cpu / max * 100) + '%';
+  document.getElementById('raceGpuBar').style.width = Math.max(2, gpu / max * 100) + '%';
+  document.getElementById('raceVerdict').textContent = cpu < gpu
+    ? `👨‍🍳 CPU wins by ${(gpu / Math.max(cpu, 0.001)).toFixed(1)}× — the job is too small to feed the army (overhead dominates).`
+    : `👩‍🍳 GPU wins by ${(cpu / gpu).toFixed(1)}× — enough parallel work to drown the overhead. This is why batch size matters.`;
+}
+function runRoofline() {
+  const ai = Math.pow(10, parseFloat(document.getElementById('aiSlider').value));
+  const bw = parseFloat(document.getElementById('bwSlider').value);
+  const pk = parseFloat(document.getElementById('pkSlider').value);
+  const attainable = Math.min(pk, ai * bw);
+  const ridge = pk / bw;
+  document.getElementById('aiVal').textContent = ai < 1 ? ai.toFixed(2) : ai.toFixed(0);
+  document.getElementById('bwVal').textContent = bw.toFixed(1);
+  document.getElementById('pkVal').textContent = pk.toFixed(0);
+  document.getElementById('roofOut').textContent =
+    `min(${pk} TFLOP/s, ${ai < 1 ? ai.toFixed(2) : ai.toFixed(0)} FLOP/B × ${bw} TB/s) = ${attainable < 1 ? attainable.toFixed(2) : attainable.toFixed(0)} TFLOP/s attainable · ridge point = ${ridge.toFixed(0)} FLOP/byte`;
+  document.getElementById('roofVerdict').innerHTML = ai * bw < pk
+    ? `🚚 <b>Memory-bound.</b> You are using ${(attainable / pk * 100).toFixed(1)}% of peak compute. Faster math units would change nothing — raise intensity (fusion, tiling, quantisation) or bandwidth.`
+    : `🔥 <b>Compute-bound.</b> The tensor cores are the limit now. More bandwidth would change nothing — this is the happy place for big GEMMs.`;
+}
+renderEpisodes(); renderQuiz(); runRace(); runRoofline();
+</script>
+</body>
+</html>
