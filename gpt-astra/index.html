@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPT-6.3 Astra: The Model That Can Hear — A Comic by Nishant Rai</title>
+  <meta name="description" content="OpenAI launched GPT-6.3 Astra on Dec 11, 2026. What is actually new — native audio/video tokens, persistent agents — and how GPT models work underneath, from 101 to PhD, as a comic." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family:'Inter',sans-serif; background-color:#fcf8f0; color:#18181b; background-image:radial-gradient(#e2dac8 1.25px,transparent 1.25px); background-size:22px 22px; overflow-x:hidden; }
+    .font-comic-title { font-family:'Bangers',cursive; letter-spacing:.04em; }
+    .font-mono-code { font-family:'JetBrains Mono',monospace; }
+    .comic-box { border:3.5px solid #18181b; box-shadow:6px 6px 0 #18181b; }
+    .comic-box-sm { border:2.5px solid #18181b; box-shadow:4px 4px 0 #18181b; }
+    .comic-btn { border:3px solid #18181b; box-shadow:4px 4px 0 #18181b; transition:all .12s ease; }
+    .comic-btn:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #18181b; }
+    .comic-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #18181b; }
+    .halftone-bg { background-image:radial-gradient(rgba(24,24,27,.09) 1.5px,transparent 1.5px); background-size:12px 12px; }
+    .speech-bubble { position:relative; background:#fff; border:3px solid #18181b; border-radius:18px; padding:12px 15px; box-shadow:3px 3px 0 rgba(24,24,27,.9); font-family:'Comic Neue',cursive; font-weight:700; font-size:1.02rem; line-height:1.36; }
+    .speech-bubble::after { content:''; position:absolute; bottom:-13px; left:28px; border-width:13px 10px 0; border-style:solid; border-color:#18181b transparent; width:0; }
+    .speech-bubble::before { content:''; position:absolute; bottom:-8px; left:30px; border-width:10px 8px 0; border-style:solid; border-color:#fff transparent; width:0; z-index:1; }
+    .speech-bubble.tail-right::after { left:auto; right:28px; }
+    .speech-bubble.tail-right::before { left:auto; right:30px; }
+    .narrator-box { border:3px solid #18181b; padding:6px 12px; font-weight:800; font-size:.85rem; box-shadow:3px 3px 0 #18181b; }
+    .sfx-badge { font-family:'Bangers',cursive; letter-spacing:.06em; border:2.5px solid #18181b; box-shadow:3px 3px 0 #18181b; transform:rotate(-3deg); display:inline-block; }
+    .depth-note { border:2.5px solid #18181b; border-radius:12px; padding:10px 14px; font-size:.92rem; line-height:1.55; }
+    .formula { font-family:'JetBrains Mono',monospace; background:#18181b; color:#fde68a; border-radius:10px; padding:10px 14px; font-size:.85rem; overflow-x:auto; white-space:nowrap; }
+    .viz { background:rgba(255,255,255,.75); border:2.5px solid #18181b; border-radius:12px; padding:14px; }
+    .core-grid { display:grid; gap:5px; }
+    .core { border:2px solid #18181b; border-radius:6px; display:grid; place-items:center; font-family:'JetBrains Mono',monospace; font-weight:700; }
+    .lane { height:14px; border:2px solid #18181b; border-radius:4px; }
+    input[type=range] { accent-color:#7c3aed; width:100%; }
+    @keyframes pulsePop { 0%,100%{transform:scale(1) rotate(-3deg)} 50%{transform:scale(1.06) rotate(-1deg)} }
+    .animate-sfx { animation:pulsePop 2.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+<header class="sticky top-0 z-40 bg-[#18181b] text-white border-b-4 border-[#7c3aed] shadow-md">
+ <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+  <button onclick="selectEpisode(0)" class="flex items-center gap-2.5 text-left">
+   <span class="bg-[#7c3aed] text-white font-comic-title text-xl px-2.5 py-0.5 rounded border-2 border-white shadow-[2px_2px_0px_#fff]">✦</span>
+   <span><span class="font-comic-title text-xl tracking-wider">GPT-6.3 ASTRA</span>
+   <span class="hidden md:inline-block ml-2 text-xs bg-amber-300 text-zinc-900 font-bold px-2 py-0.5 rounded border border-zinc-900">101 → PhD</span></span>
+  </button>
+  <div class="flex items-center bg-zinc-900 p-1 rounded-xl border-2 border-zinc-700 gap-1">
+   <span class="text-[11px] font-extrabold uppercase text-zinc-400 px-2 hidden sm:inline">Depth:</span>
+   <button id="depthBtnEli5" onclick="setDepthMode('eli5')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-300 text-zinc-900">🎈 101</button>
+   <button id="depthBtnUndergrad" onclick="setDepthMode('undergrad')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300">🎓 CS Lecture</button>
+   <button id="depthBtnAdv" onclick="setDepthMode('adv')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300">🔬 PhD</button>
+   <button id="depthBtnAll" onclick="setDepthMode('all')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300">📚 All 3</button>
+  </div>
+  <nav class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+   <button onclick="selectEpisode(0)" class="px-2.5 py-1.5 rounded bg-zinc-800 text-amber-300 border border-zinc-600">🏠 Cover</button>
+   <button onclick="toggleDrawer()" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">📚 Episodes <span id="currentEpBadge" class="bg-[#7c3aed] text-white px-1.5 rounded text-[11px]">Cover</span></button>
+   <button onclick="enableReadAll()" class="px-2.5 py-1.5 rounded bg-zinc-800 text-emerald-300 border border-zinc-600">📜 Full Scroll</button>
+   <a href="../reading/" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">📖 Reading</a>
+   <a href="../" class="px-2.5 py-1.5 rounded bg-[#7c3aed] text-white border-2 border-white">🏠 Nishant Rai</a>
+  </nav>
+ </div>
+ <div id="drawer" class="hidden bg-zinc-900 border-t-2 border-zinc-700 px-4 py-3"><div class="max-w-6xl mx-auto">
+  <div class="flex items-center justify-between mb-2"><span class="text-xs uppercase tracking-wider text-amber-300 font-bold">Jump to any episode:</span>
+  <button onclick="toggleDrawer()" class="text-xs text-zinc-400">✕ Close</button></div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="drawerGrid"></div>
+ </div></div>
+</header>
+
+<main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8"><div class="space-y-8">
+
+<section id="cover" class="comic-box bg-gradient-to-br from-[#c4b5fd] via-[#fbcfe8] to-[#ffd166] rounded-2xl p-6 sm:p-9 relative overflow-hidden">
+ <div class="halftone-bg absolute inset-0 pointer-events-none"></div>
+ <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+  <div class="lg:col-span-7 space-y-5">
+   <div class="inline-flex flex-wrap items-center gap-2 bg-zinc-900 text-amber-300 text-xs font-extrabold px-3.5 py-1.5 rounded-full border-2 border-zinc-900 shadow-[3px_3px_0px_#7c3aed]">
+    <span>📰 THE NEWS · DEC 11, 2026</span><span class="text-white">·</span><span class="text-emerald-300">CNBC + OPENAI LAUNCH POST</span></div>
+   <h1 class="font-comic-title text-5xl sm:text-7xl leading-none drop-shadow-[3px_3px_0px_#ffffff]">GPT-6.3 ASTRA:<br/>THE MODEL<br/>THAT CAN HEAR!</h1>
+   <p class="text-lg sm:text-xl font-extrabold leading-snug">OpenAI’s new flagship does not read a transcript of your voice or stare at still frames of your video. Sound and motion go in <em>as tokens</em> — and in persistent mode it can keep working on one task for hours, sometimes more than a day.</p>
+   <p class="text-sm sm:text-base font-medium bg-white/90 p-4 rounded-xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181b]">This comic unpacks the headline: how GPT models actually work (tokens → attention → training → inference), how we got from GPT-1 to Astra, what is genuinely new here, which benchmark numbers to trust, and what nobody has disclosed yet. Vendor numbers are labelled <b>OpenAI-reported</b> throughout.</p>
+   <div class="flex flex-wrap gap-3">
+    <button onclick="selectEpisode(1)" class="comic-btn bg-[#7c3aed] text-white font-comic-title text-2xl px-7 py-3 rounded-xl">▶ Start Episode 1</button>
+    <button onclick="enableReadAll()" class="comic-btn bg-white font-extrabold text-sm sm:text-base px-5 py-3 rounded-xl">📜 Read the whole comic</button>
+   </div>
+   <div class="flex flex-wrap gap-4 text-xs font-bold"><span>🎈 101 intuition</span><span>🎓 CS-lecture depth</span><span>🔬 PhD formulas</span><span>🧪 2 interactive labs</span><span>🎓 Final quiz</span></div>
+  </div>
+  <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+   <div class="comic-box-sm bg-white rounded-xl p-4 text-center"><div class="text-5xl">✦🤖</div><div class="font-comic-title text-lg mt-2">ASTRA</div><div class="text-[11px] font-bold text-zinc-700">The new flagship.<br/>Hears tone, sees motion,<br/>works for hours.</div></div>
+   <div class="comic-box-sm bg-[#a5f3fc] rounded-xl p-4 text-center"><div class="text-5xl">🧩</div><div class="font-comic-title text-lg mt-2">THE TOKEN</div><div class="text-[11px] font-bold text-zinc-700">The atom of GPT.<br/>Text, sound, video —<br/>all chopped into tokens.</div></div>
+   <div class="comic-box-sm bg-[#fbcfe8] rounded-xl p-4 text-center"><div class="text-5xl">👀</div><div class="font-comic-title text-lg mt-2">ATTENTION</div><div class="text-[11px] font-bold text-zinc-700">Every token looks at<br/>every earlier token.<br/>Context is king.</div></div>
+   <div class="comic-box-sm bg-[#bbf7d0] rounded-xl p-4 text-center"><div class="text-5xl">🧐</div><div class="font-comic-title text-lg mt-2">THE SKEPTIC</div><div class="text-[11px] font-bold text-zinc-700">Benchmarks are<br/>vendor-chosen.<br/>Trust, then verify.</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6">
+ <span class="bg-amber-300 text-zinc-900 font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 1 · THE API BILL</span>
+ <h3 class="font-comic-title text-2xl sm:text-3xl mt-2">What does Astra cost per request?</h3>
+ <p class="text-sm text-zinc-300 mt-1">API pricing (OpenAI, Dec 11 2026, unchanged from GPT-6.2 Astra): <b>$8</b> per million input tokens, <b>$0.40</b> cached input, <b>$40</b> output — for requests up to 272K input tokens. Above that the whole request reprices to $16 / $0.80 / $60. Drag and see why caching and context discipline matter.</p>
+ <div class="grid md:grid-cols-3 gap-5 mt-4 text-sm font-bold">
+  <label>Input tokens <span id="inVal" class="font-mono-code text-amber-300"></span><input id="inSlider" type="range" min="3" max="6" step="0.01" value="4.7" oninput="runCost()"></label>
+  <label>Output tokens <span id="outVal" class="font-mono-code text-amber-300"></span><input id="outSlider" type="range" min="2" max="5" step="0.01" value="3.3" oninput="runCost()"></label>
+  <label>Cached share of input <span id="cacheVal" class="font-mono-code text-amber-300"></span><input id="cacheSlider" type="range" min="0" max="95" step="1" value="50" oninput="runCost()"></label>
+ </div>
+ <div class="formula mt-4" id="costOut"></div>
+ <p class="text-sm mt-3 text-amber-300" id="costVerdict"></p>
+</section>
+
+<div id="episodes"></div>
+
+<section class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+ <button onclick="stepEpisode(-1)" class="comic-btn bg-zinc-800 text-white font-comic-title text-xl px-5 py-2.5 rounded-xl border-2 border-white">← Prev</button>
+ <div class="text-center"><div id="pagerTitle" class="font-comic-title text-2xl text-amber-300">Cover</div><div id="pagerTeaser" class="text-xs sm:text-sm text-zinc-300 mt-0.5">Ready when you are.</div></div>
+ <button onclick="stepEpisode(1)" class="comic-btn bg-[#7c3aed] text-white font-comic-title text-xl px-6 py-2.5 rounded-xl border-2 border-white">Next →</button>
+</section>
+
+<section class="comic-box bg-white rounded-2xl p-5 sm:p-6">
+ <span class="bg-[#7c3aed] text-white font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 2 · THE NEXT-TOKEN DICE</span>
+ <h3 class="font-comic-title text-2xl sm:text-3xl mt-2">Temperature: how GPT chooses its next word</h3>
+ <p class="text-sm text-zinc-700 mt-1">Prompt: <span class="font-mono-code font-bold">“The capital of France is ___”</span> — the model outputs probabilities, then samples. Temperature reshapes the dice: near 0 it always picks the favourite; high temperature flattens the odds and creativity (and nonsense) rises.</p>
+ <div class="grid sm:grid-cols-[1fr_auto] gap-4 items-center mt-4">
+  <input id="tempSlider" type="range" min="0.05" max="2" step="0.01" value="0.7" oninput="runTemp()" aria-label="Temperature">
+  <div class="font-mono-code text-violet-700 text-sm font-bold" id="tempLabel"></div>
+ </div>
+ <div id="tempBars" class="mt-4"></div>
+ <p class="text-sm mt-3" id="tempVerdict"></p>
+</section>
+
+<section class="comic-box bg-white rounded-2xl p-6 sm:p-8 space-y-6">
+ <div class="flex flex-wrap items-start justify-between gap-3">
+  <div><span class="text-xs font-extrabold uppercase tracking-wider bg-[#7c3aed] text-white px-2.5 py-1 rounded">101 → CS → PhD Translator</span>
+  <h2 class="font-comic-title text-3xl sm:text-4xl mt-1">The Whole Story on One Page</h2></div>
+  <button onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})" class="comic-btn bg-[#ffd166] font-extrabold text-sm px-4 py-2 rounded-xl">🎓 Take the quiz</button>
+ </div>
+ <div class="overflow-x-auto"><table class="w-full text-sm border-collapse min-w-[720px]">
+  <thead><tr class="bg-amber-200">
+   <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">Idea</th>
+   <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🎈 101 Metaphor</th>
+   <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🎓 CS Concept</th>
+   <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🔬 PhD Formula</th>
+  </tr></thead>
+  <tbody id="translatorBody" class="[&_td]:p-3 [&_td]:border-2 [&_td]:border-zinc-900"></tbody>
+ </table></div>
+ <div id="quiz" class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+   <div><h3 class="font-comic-title text-2xl">🎓 POP QUIZ: ASTRA SUPERPOWERS</h3><p class="text-xs font-bold text-zinc-600">Click an answer on each question.</p></div>
+   <div class="bg-zinc-900 text-amber-300 font-mono-code text-xs px-3 py-1.5 rounded-lg">Score: <span id="quizScore">0 / 6</span></div>
+  </div>
+  <div id="quizGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+ </div>
+ <div class="text-sm space-y-2">
+  <div class="font-extrabold uppercase tracking-wider">📚 Sources &amp; further reading</div>
+  <ul class="list-disc pl-5 space-y-1 font-medium">
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="https://www.cnbc.com/2026/12/11/openai-announces-gpt-6point3-astra-its-latest-ai-model.html">CNBC: OpenAI announces GPT-6.3 Astra (Dec 11, 2026) ↗</a> — the news hook, lukewarm 6.2 reception, 3× usage.</li>
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="https://openai.com/index/introducing-gpt-6-3-astra/">OpenAI: Introducing GPT-6.3 Astra (Dec 11, 2026) ↗</a> — primary source; benchmarks and pricing are vendor-reported.</li>
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1706.03762">Attention Is All You Need (Vaswani et al., 2017) ↗</a> — the transformer paper.</li>
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="../prompt-to-answer/">How LLMs Work: Prompt to Final Answer ↗</a> — my companion comic.</li>
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="../cpu-vs-gpu/">CPU vs GPU: The Great Parallelism War ↗</a> — why serving speed is a memory-bandwidth story.</li>
+  </ul>
+  <p class="text-xs text-zinc-600 font-bold">Not disclosed as of Dec 13, 2026: parameter count, architecture details, training data/compute, and full context-window spec beyond the 272K pricing tier. Anything claiming those numbers is guessing.</p>
+ </div>
+</section>
+
+</div></main>
+<footer class="bg-[#18181b] text-zinc-300 border-t-4 border-[#7c3aed] mt-4">
+ <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap justify-between gap-3 text-sm font-bold">
+  <span>✦ GPT-6.3 Astra — a comic by <a href="../" class="text-amber-300 underline">Nishant Rai</a></span>
+  <span class="flex gap-4"><a href="../prompt-to-answer/" class="hover:text-white">How LLMs Work</a><a href="../cpu-vs-gpu/" class="hover:text-white">CPU vs GPU</a><a href="../reading/" class="hover:text-white">Reading log</a></span>
+ </div>
+</footer>
+<script>
+function barsViz(rows){return rows.map(r=>`<div class="flex items-center gap-2 text-xs font-bold my-1.5"><span class="w-32 shrink-0">${r[0]}</span><div class="lane" style="width:${r[1]}%;background:${r[2]}"></div><span class="font-mono-code">${r[3]}</span></div>`).join('');}
+function gridViz(cols,n,size,color,label){let c='';for(let i=0;i<n;i++)c+=`<div class="core" style="height:${size}px;background:${color};font-size:${size>40?13:9}px">${label||''}</div>`;return `<div class="core-grid" style="grid-template-columns:repeat(${cols},1fr)">${c}</div>`;}
+const VIZ={
+ news:barsViz([['Dec 11 launch',100,'#7c3aed','ChatGPT · Codex · API'],['Audio+video tokens',85,'#06d6a0','native, not transcripts'],['Persistent mode',75,'#f472b6','hours → 1 day+'],['Usage allowance',90,'#ffd166','3× for Plus/Pro/Business'],['API price',40,'#4cc9f0','unchanged $8/$0.40/$40']]),
+ tokens:`<div class="flex flex-wrap gap-2 justify-center">${['The',' cap','ital',' of',' France',' is',' Par','is',' 🎵tone',' 🎬motion'].map(t=>`<span class="comic-box-sm bg-white rounded-lg px-3 py-2 font-mono-code text-sm font-bold">${t}</span>`).join('')}</div><p class="text-xs font-bold text-center mt-3">Text, sound and video all become token sequences. One vocabulary of chunks, one machine.</p>`,
+ attention:barsViz([['“it” → animal',92,'#06d6a0','strong'],['“it” → street',18,'#e4e4e7','weak'],['“tired” → animal',80,'#4cc9f0','strong'],['“tired” → too',35,'#ffd166','medium']]),
+ timeline:barsViz([['2018 · GPT-1',12,'#ffd166','117M params'],['2019 · GPT-2',22,'#4cc9f0','1.5B'],['2020 · GPT-3',38,'#06d6a0','175B'],['2022 · ChatGPT',52,'#f472b6','RLHF goes mainstream'],['2023 · GPT-4',64,'#a78bfa','multimodal'],['2024 · GPT-4o / o1',76,'#fb5607','native AV · reasoning'],['2026 · GPT-6.3 Astra',100,'#7c3aed','persistent agents']]),
+ training:barsViz([['Pretraining',100,'#7c3aed','predict next token, trillions'],['SFT',45,'#4cc9f0','instruction examples'],['RLHF / RLAIF',55,'#06d6a0','human/AI preference'],['Reasoning RL',70,'#f472b6','verifiable rewards'],['Evals & safety',60,'#ffd166','red-teaming, Preparedness']]),
+ senses:`<div class="grid grid-cols-3 gap-3 text-center">${[['📝','TEXT','words → tokens'],['🎧','AUDIO','tone + background'],['🎬','VIDEO','motion over time']].map(x=>`<div class="comic-box-sm bg-white rounded-xl p-3"><div class="text-4xl">${x[0]}</div><div class="font-comic-title mt-1">${x[1]}</div><div class="text-[11px] font-bold">${x[2]}</div></div>`).join('')}</div>`,
+ agent:barsViz([['Chat reply',8,'#4cc9f0','seconds'],['Deep research',30,'#06d6a0','minutes'],['Codex task',55,'#ffd166','tens of minutes'],['Persistent mode',100,'#7c3aed','hours → more than a day']]),
+ bench:barsViz([['Terminal-Bench 4.1',67,'#7c3aed','67.3% · OpenAI-reported'],['AA Intelligence Idx',64,'#06d6a0','64.0 · vendor table'],['Cost per task',45,'#ffd166','$6.13 at max effort'],['Serving speed',75,'#4cc9f0','~25% faster, OpenAI-reported']]),
+ risk:barsViz([['Cybersecurity',100,'#e11d48','Critical threshold'],['Bio / chem',78,'#fb5607','High threshold'],['Self-improvement',78,'#f472b6','High threshold'],['Hallucination',55,'#ffd166','reduced ≠ solved']])
+};
+const EPISODES=[
+{id:1,badge:'Episode 1',title:'The News: A Model That Can Hear',subtitle:'Dec 11, 2026 — what OpenAI actually shipped',color:'#ffd166',teaser:'The headline, minus the hype.',
+ eli5:'On December 11, 2026 OpenAI released GPT-6.3 Astra, its new flagship, in ChatGPT, Codex and the API. Two things are genuinely new. First, it perceives sound and motion directly — your tone of voice and the dog barking behind you survive, instead of being flattened into a transcript. Second, a persistent mode lets it keep working on one hard task for hours, sometimes more than a day. Same API price as before, and Plus/Pro/Business users get three times the usage. It also arrives just 24 days after GPT-6.2 Astra, which users received lukewarmly — Sam Altman admitted there was stuff people did not like about 6.2.',
+ undergrad:'Rollout: Plus, Pro, Business, Edu and Enterprise in ChatGPT/Codex; API as gpt-6.3-astra at $8 input / $0.40 cached / $40 output per million tokens (≤272K input; above that $16/$0.80/$60), unchanged from 6.2. OpenAI reports ~25% faster serving. Headline capabilities: native audio/video tokenisation and persistent mode in Codex + Responses API, an effort tier above the previous maximum. Positioning is explicitly corrective: clearer writing and better intent understanding after 6.2’s weak reception (CNBC).',
+ adv:'Read the launch as three separate claims with different evidence grades. (1) Interface claim — native multimodal tokens + persistent mode: architectural/product facts, verifiable by using it. (2) Capability claim — benchmark table (Terminal-Bench 4.1 67.3%, AA Index 64.0): vendor-selected, vendor-run, max-effort; treat as upper bounds. (3) Economics claim — same price, 3× allowance, 25% faster serving: implies a major inference-efficiency gain (speculative decoding, quantisation, routing, or silicon), undisclosed. Undisclosed entirely: parameters, architecture, context spec, training compute.',
+ panels:[
+  {span:'lg:col-span-6',bg:'bg-[#ffd166]',captionTop:'December 11, 2026: launch day',sfx:'BREAKING! 📰',sfxColor:'bg-[#7c3aed] text-white',viz:'news',
+   bubbles:[{speaker:'Astra',text:'I am the new flagship. I hear tone, I watch motion, and I do not clock out after one reply.',pos:'left'},{speaker:'The Skeptic',text:'And 6.2 launched 24 days ago to a shrug. Forgive me for checking the receipts.',pos:'right'}],
+   noteEli5:'🎈 101: New model, same price, triple the allowance, two new senses. That is the whole headline.',
+   noteUndergrad:'🎓 CS: A 24-day flagship cadence signals an efficiency/serving story as much as a capability story — same price + 3× usage means cost per token fell hard.',
+   noteAdv:'🔬 PhD: Rapid point releases suggest post-training and inference-stack iteration on a stable base, not a fresh pretrain each time. The moat is increasingly systems, not just weights.'},
+  {span:'lg:col-span-6',bg:'bg-[#a5f3fc]',captionTop:'Why “native” matters',sfx:'NO TRANSCRIPT! 🎧',sfxColor:'bg-zinc-900 text-amber-300',viz:'senses',
+   bubbles:[{speaker:'Nishant',text:'My old assistant read a transcript of my call. What did it miss?',pos:'left'},{speaker:'Astra',text:'Sarcasm. Hesitation. The alarm in the background. Transcripts keep words and throw away the world.',pos:'right'}],
+   noteEli5:'🎈 101: Reading lyrics is not hearing the song. Native audio keeps the music.',
+   noteUndergrad:'🎓 CS: Pipeline systems (ASR → text LLM → TTS) lose prosody and compound errors; end-to-end token models learn joint representations of sound, sight and text.',
+   noteAdv:'🔬 PhD: The open question is token rate: audio/video tokenisation budgets decide how much temporal detail survives. OpenAI has not disclosed tokens/sec for either modality.'},
+  {span:'lg:col-span-12',bg:'bg-[#86efac]',captionTop:'The honest one-liner',sfx:'TL;DR ⚡',sfxColor:'bg-[#e11d48] text-white',viz:null,
+   bubbles:[{speaker:'The Skeptic',text:'Astra is less “a smarter brain” and more “the same brain with ears, eyes, stamina and a cheaper engine”. Which, honestly, might matter more.',pos:'left'}],
+   noteEli5:'🎈 101: Senses + stamina + speed. Intelligence claims need independent testing.',
+   noteUndergrad:'🎓 CS: Capability = model × harness × budget. Persistent mode raises budget; native tokens widen input; serving speed cuts cost. All three compound.',
+   noteAdv:'🔬 PhD: Evaluate launches on the full stack: weights, post-training, inference system, product surface. Attributing everything to “the model” is a category error.'}]},
+{id:2,badge:'Episode 2',title:'Tokens: The Atom of GPT',subtitle:'How text, sound and video become numbers',color:'#4cc9f0',teaser:'Everything is chopped into tokens.',
+ eli5:'GPT does not read letters or words. It reads tokens — chunks of text like “ cap”, “ital”, “ of”. A page of English becomes roughly 500 tokens. Each token is turned into a list of numbers (an embedding) that captures its meaning, the way a map pin captures a location. Astra’s trick is that sound and video get chopped into tokens too, so one machine can reason over a sentence, a sigh and a scene change in the same breath.',
+ undergrad:'Tokenisation (byte-pair encoding and successors) maps text to IDs from a fixed vocabulary (~100K–200K for modern GPTs). Embeddings lift IDs to d-dimensional vectors; positional information (RoPE in most modern stacks) encodes order. Audio encoders produce discrete/continuous tokens at a fixed rate; video is patchified across space and time. The context window is a token budget — every modality spends from the same wallet, which is why pricing is per token.',
+ adv:'Tokenisation is a lossy, learned compression with real consequences: arithmetic, spelling and non-English text suffer from uneven token fertility. For audio, codec-style quantisers (residual vector quantisation) trade bitrate against fidelity; for video, spatiotemporal patch size trades detail against sequence length, and attention cost grows quadratically in total tokens. The undisclosed Astra token rates are therefore a first-order capability variable, not a footnote.',
+ panels:[
+  {span:'lg:col-span-6',bg:'bg-[#a5f3fc]',captionTop:'Chop, number, embed',sfx:'TOKENISE! 🧩',sfxColor:'bg-[#7c3aed] text-white',viz:'tokens',
+   bubbles:[{speaker:'The Token',text:'I am not a word. I am a frequent chunk. “unbelievable” might be three of me.',pos:'left'},{speaker:'Astra',text:'And now a doorbell, a pause and a camera pan are tokens too. Same stream, same brain.',pos:'right'}],
+   noteEli5:'🎈 101: ~4 characters ≈ 1 token in English. Your prompt is a bag of chunks, not a page of prose.',
+   noteUndergrad:'🎓 CS: BPE merges frequent pairs greedily; vocabulary size trades sequence length against embedding-table size and rare-token quality.',
+   noteAdv:'🔬 PhD: Embedding geometry is learned, not designed: directions emerge for sentiment, syntax, even linear “truth” probes — representation engineering exploits exactly this.'},
+  {span:'lg:col-span-6',bg:'bg-[#fbcfe8]',captionTop:'The context wallet',sfx:'BUDGET! 👛',sfxColor:'bg-zinc-900 text-amber-300',viz:'bench',
+   bubbles:[{speaker:'Nishant',text:'Why does a long video cost more than a long essay?',pos:'left'},{speaker:'The Token',text:'Because motion is verbose. Every second of video mints tokens, and every token is billed and attended to.',pos:'right'}],
+   noteEli5:'🎈 101: Context is a wallet. Video spends it fastest, then audio, then text.',
+   noteUndergrad:'🎓 CS: Cached input at $0.40 vs $8 fresh is a 20× discount — prompt-prefix reuse (KV cache) is the single biggest cost lever. See Lab 1.',
+   noteAdv:'🔬 PhD: Above 272K input tokens Astra reprices the whole request ($16/$0.80/$60) — long-context attention and KV memory are superlinear costs the price cliff makes visible.'},
+  {span:'lg:col-span-12',bg:'bg-[#fef08a]',captionTop:'One stream to rule them all',sfx:'UNIFIED! ✦',sfxColor:'bg-[#e11d48] text-white',viz:null,
+   bubbles:[{speaker:'Astra',text:'When everything is tokens, “multimodal” stops being a feature bolted on. It is just… more kinds of sentences.',pos:'left'}],
+   noteEli5:'🎈 101: One language of chunks for words, sounds and scenes.',
+   noteUndergrad:'🎓 CS: Early fusion (shared token stream) beats late fusion (separate encoders + adapter) for cross-modal reasoning, at higher training cost.',
+   noteAdv:'🔬 PhD: Modality token-rate balancing is the new scaling-law frontier: too few video tokens starves perception; too many drowns text reasoning in attention dilution.'}]},
+{id:3,badge:'Episode 3',title:'Attention: Every Token Looks Around',subtitle:'The transformer, the engine inside every GPT',color:'#06d6a0',teaser:'Queries, keys, values — and why context wins.',
+ eli5:'Here is the whole trick. Each token asks a question (“who is relevant to me?”), advertises what it is about, and shares information with whoever asks. So in “the animal did not cross the street because it was tired”, the word “it” pays attention to “animal”, not “street”. Stack dozens of these attention layers with small thinking layers in between, and the model builds understanding layer by layer. Then it predicts the next token. That is it. That is GPT.',
+ undergrad:'A transformer block = multi-head self-attention + MLP, with residuals and layer norm. Attention: softmax(QKᵀ/√d)V, computed per head over the causal prefix. MLPs (often SwiGLU, ~4× width) hold most parameters and act as key-value memories. Depth 60–120+ layers at frontier scale. Generation is autoregressive: sample a token, append, repeat — with a KV cache so each step only computes the new token’s keys/values.',
+ adv:'Attention is O(n²d) in sequence length; FlashAttention makes it IO-aware (exact, SRAM-tiled) but asymptotics remain, motivating sliding-window, sparse and linear-attention hybrids plus GQA/MLA KV compression. Mechanistic interpretability finds induction heads, IOI circuits and superposition — features stored in near-orthogonal directions beyond neuron count. Scaling laws (Kaplan; Chinchilla) govern the params/data/compute trade; mixture-of-experts decouples total params from active compute.',
+ panels:[
+  {span:'lg:col-span-6',bg:'bg-[#86efac]',captionTop:'“It was tired” — who is “it”?',sfx:'ATTEND! 👀',sfxColor:'bg-[#7c3aed] text-white',viz:'attention',
+   bubbles:[{speaker:'Attention',text:'I do not read left to right like you. Every token interviews every earlier token, in parallel, every layer.',pos:'left'},{speaker:'The Token',text:'And the winners of my interview shape what I mean in this sentence.',pos:'right'}],
+   noteEli5:'🎈 101: Meaning comes from context. Attention is the machinery that fetches it.',
+   noteUndergrad:'🎓 CS: Multi-head = many interview panels in parallel: one tracks syntax, one coreference, one position, one copying.',
+   noteAdv:'🔬 PhD: Attention weights are not explanations; circuits are. The same behaviour can be implemented by distributed, redundant heads — interpretability is hard mode.'},
+  {span:'lg:col-span-6',bg:'bg-[#ddd6fe]',captionTop:'Predict, append, repeat',sfx:'NEXT TOKEN! 🔁',sfxColor:'bg-zinc-900 text-amber-300',viz:'tokens',
+   bubbles:[{speaker:'Nishant',text:'So a paragraph is just… guessing one chunk at a time?',pos:'left'},{speaker:'Astra',text:'Guessing with a distribution over the whole vocabulary, thousands of times, very fast. Fluency is what good guessing looks like. See Lab 2.',pos:'right'}],
+   noteEli5:'🎈 101: One token at a time. Temperature decides how adventurous each guess is.',
+   noteUndergrad:'🎓 CS: Prefill processes your prompt in parallel (compute-bound); decode emits tokens serially (memory-bandwidth-bound). That asymmetry runs the economics.',
+   noteAdv:'🔬 PhD: Speculative decoding drafts tokens with a small model and verifies in parallel — lossless speedup, a likely ingredient in Astra’s 25% faster serving.'},
+  {span:'lg:col-span-12',bg:'bg-[#a5f3fc]',captionTop:'Why scale changed everything',sfx:'EMERGENCE! 🌋',sfxColor:'bg-[#e11d48] text-white',viz:null,
+   bubbles:[{speaker:'The Skeptic',text:'Same recipe since 2017. The magic ingredient was… more?',pos:'left'},{speaker:'Attention',text:'More data, more parameters, more compute — and abilities that appear at thresholds nobody scheduled. Humble recipe, extravagant scale.',pos:'right'}],
+   noteEli5:'🎈 101: Bigger transformer + more text = qualitatively new skills.',
+   noteUndergrad:'🎓 CS: Loss falls predictably with compute (scaling laws); capabilities jump discontinuously. Both facts shape every lab’s roadmap.',
+   noteAdv:'🔬 PhD: Chinchilla-optimal training is rarely inference-optimal: overtrained smaller models win when serving billions of tokens — exactly Astra’s price/usage posture.'}]},
+{id:4,badge:'Episode 4',title:'Training: School, Manners, Exams',subtitle:'Pretraining, RLHF, reasoning RL, safety evals',color:'#a78bfa',teaser:'How a next-token guesser becomes an assistant.',
+ eli5:'Training has three schools. First, pretraining: read a library the size of the internet, guessing each next token, trillions of times — this is where knowledge and language come from. Second, manners school: humans (and AI judges) rank answers, and the model learns to be helpful, honest and harmless — that is RLHF. Third, exam training: on maths and code, where answers can be checked automatically, the model practises reasoning step by step and gets rewarded for being right. Astra’s personality fixes after 6.2 — clearer writing, better intent — live in schools two and three.',
+ undergrad:'Pipeline: large-scale pretraining (next-token cross-entropy) → supervised fine-tuning on instruction data → preference optimisation (RLHF with PPO, or DPO-family) → reasoning RL with verifiable rewards (RLVR) → safety/alignment evals and mitigations. OpenAI says Astra matches 6.2’s Preparedness Framework thresholds — Critical for cybersecurity, High for bio/chem and AI self-improvement — with expanded evals and updated safeguards, and similar alignment-test performance to 6.2 (CNBC).',
+ adv:'Post-training is now the capability frontier: data quality, reward-model fidelity and RL stability matter as much as base scale. Known failure modes — reward hacking, sycophancy, verbosity bias, catastrophic forgetting — are managed, not solved. “Similar alignment performance” at higher capability is a treadmill claim: absolute risk can rise while relative scores hold. Preparedness thresholds are vendor-defined; independent replication of dangerous-capability evals remains limited.',
+ panels:[
+  {span:'lg:col-span-6',bg:'bg-[#ddd6fe]',captionTop:'Three schools of Astra',sfx:'TRAINING ARC! 🎓',sfxColor:'bg-[#7c3aed] text-white',viz:'training',
+   bubbles:[{speaker:'Astra',text:'Pretraining taught me the world. Preference training taught me manners. Verifiable rewards taught me to check my work.',pos:'left'},{speaker:'The Skeptic',text:'And 6.2’s manners annoyed people, so school two got a rewrite in 24 days. Plausible — post-training is fast.',pos:'right'}],
+   noteEli5:'🎈 101: Knowledge first, behaviour second, reasoning drills third.',
+   noteUndergrad:'🎓 CS: SFT teaches format; RLHF teaches taste; RLVR teaches correctness where a checker exists (code tests, maths answers).',
+   noteAdv:'🔬 PhD: RL on verifiable rewards generalises surprisingly far, but reward design is the new prompt engineering — misspecify it and the model games it beautifully.'},
+  {span:'lg:col-span-6',bg:'bg-[#fbcfe8]',captionTop:'The safety report card',sfx:'PREPAREDNESS! 🛡️',sfxColor:'bg-zinc-900 text-amber-300',viz:'risk',
+   bubbles:[{speaker:'Nishant',text:'“Critical for cybersecurity” sounds alarming.',pos:'left'},{speaker:'The Skeptic',text:'It means OpenAI’s own framework rates its cyber capability at their top threshold — same as 6.2, with expanded evals. Vendor-graded homework, but at least published.',pos:'right'}],
+   noteEli5:'🎈 101: Powerful tools get safety grades. Astra’s grades match its predecessor’s.',
+   noteUndergrad:'🎓 CS: Preparedness Framework = capability thresholds triggering safeguards/deployment controls. Thresholds are policy choices, not physical constants.',
+   noteAdv:'🔬 PhD: Elicitation matters: evals understate capability if scaffolding is weak. Persistent mode is itself a capability multiplier the evals must price in.'},
+  {span:'lg:col-span-12',bg:'bg-[#fef08a]',captionTop:'What training cannot fix',sfx:'HALLUCINATION! 🌀',sfxColor:'bg-[#e11d48] text-white',viz:null,
+   bubbles:[{speaker:'Astra',text:'I still guess. Better calibrated, better checked — but a confident wrong answer remains my signature failure. Verify anything that matters.',pos:'left'}],
+   noteEli5:'🎈 101: Fluent ≠ true. Always check load-bearing facts.',
+   noteUndergrad:'🎓 CS: Hallucination is structural: the objective rewards plausible continuation, not truth. Retrieval, tools and verification loops are the mitigations.',
+   noteAdv:'🔬 PhD: Calibration, abstention and process supervision reduce but do not eliminate confabulation; the base rate falls with capability while user trust rises faster — a dangerous gap.'}]}
+];
+EPISODES.push(
+{id:5,badge:'Episode 5',title:'The Family Tree: GPT-1 → Astra',subtitle:'Eight years from autocomplete to agent',color:'#f472b6',teaser:'Only verified milestones, no mythology.',
+ eli5:'2018: GPT-1, a 117-million-parameter model that mostly completed sentences. 2019: GPT-2 (1.5B) wrote eerily coherent paragraphs. 2020: GPT-3 (175B) could follow instructions in the prompt itself. 2022: ChatGPT wrapped GPT-3.5 in manners training and the world noticed. 2023: GPT-4 saw images. 2024: GPT-4o fused voice and vision natively, and o1-style models learned to reason before answering. 2026: the Astra line adds persistent, hours-long work. Each jump looked like “just scale” until it behaved like a new species.',
+ undergrad:'Verified milestones: GPT-1 (2018, 117M) proved pretrain→finetune; GPT-2 (2019, 1.5B) zero-shot transfer; GPT-3 (2020, 175B) in-context learning; InstructGPT/ChatGPT (2022) RLHF productisation; GPT-4 (2023) multimodal + exams; GPT-4o (2024) native audio/vision latency; o1 (2024) inference-time reasoning; GPT-5 era (2025) unified routing/reasoning; GPT-6.2 Astra (Nov 2026, lukewarm) → GPT-6.3 Astra (Dec 11, 2026). Parameter counts after GPT-3 are largely undisclosed — anyone quoting Astra’s size is inventing it.',
+ adv:'The arc is three scaling axes compounding: pretraining compute, post-training sophistication, and inference-time compute (reasoning tokens, persistent budgets). Astra’s persistent mode is axis three productised. Meanwhile the centre of gravity shifted from weights to systems: routing, caching, speculative decoding, tool harnesses and evals decide real-world capability per dollar. Open-weight models trail the frontier by months, not years, compressing every moat except distribution and compute.',
+ panels:[
+  {span:'lg:col-span-6',bg:'bg-[#fbcfe8]',captionTop:'Eight years, one recipe, compounding',sfx:'EVOLUTION! 🦖',sfxColor:'bg-[#7c3aed] text-white',viz:'timeline',
+   bubbles:[{speaker:'Astra',text:'My great-grandparent completed sentences. I debug codebases overnight. Same transformer bloodline.',pos:'left'},{speaker:'The Token',text:'I have been the atom through all of it. The chunks just learned new senses.',pos:'right'}],
+   noteEli5:'🎈 101: Autocomplete → chatbot → reasoner → agent. One lineage.',
+   noteUndergrad:'🎓 CS: Each era added an axis: scale (GPT-3), alignment (ChatGPT), multimodality (GPT-4/4o), reasoning compute (o1), persistence (Astra).',
+   noteAdv:'🔬 PhD: Capability overhang is real: harnesses unlock latent skill faster than pretraining creates it. Persistent mode is harness-as-feature.'},
+  {span:'lg:col-span-6',bg:'bg-[#a5f3fc]',captionTop:'What each generation could do',sfx:'SUPERPOWERS! ⚡',sfxColor:'bg-zinc-900 text-amber-300',viz:null,
+   bubbles:[{speaker:'Nishant',text:'Give me the one-line superpower per era.',pos:'left'},{speaker:'Astra',text:'GPT-2: write. GPT-3: follow examples. ChatGPT: converse. GPT-4: see and pass exams. o1: think. Me: hear, watch, and keep working.',pos:'right'}],
+   noteEli5:'🎈 101: Write → converse → see → think → persist.',
+   noteUndergrad:'🎓 CS: In-context learning, instruction following, chain-of-thought and tool use were emergent or post-trained — none were in the 2017 paper.',
+   noteAdv:'🔬 PhD: “Emergence” partly reflects metric choice (smooth metrics, smooth curves) — but threshold behaviours in deployment are real regardless of the philosophy.'},
+  {span:'lg:col-span-12',bg:'bg-[#86efac]',captionTop:'The undisclosed column',sfx:'UNKNOWN! ❓',sfxColor:'bg-[#e11d48] text-white',viz:null,
+   bubbles:[{speaker:'The Skeptic',text:'Parameters? Architecture? Training data? Context spec? All undisclosed. The family tree has a black box at the top — remember that when someone quotes Astra’s size.',pos:'left'}],
+   noteEli5:'🎈 101: We know what it does and costs, not how big it is.',
+   noteUndergrad:'🎓 CS: Since GPT-4, frontier labs disclose behaviour and price, not weights. Reproducibility now lives in evals, not architectures.',
+   noteAdv:'🔬 PhD: Without disclosed compute, scaling-law extrapolation for Astra is speculation. Price/allowance changes are the observable shadow of efficiency gains.'}]},
+{id:6,badge:'Episode 6',title:'Persistent Mode: The Model That Stays',subtitle:'Hours-long agents in Codex and the Responses API',color:'#06d6a0',teaser:'From replies to shifts.',
+ eli5:'Normal chat is a vending machine: prompt in, answer out, seconds. Persistent mode is hiring a shift worker. In Codex and the Responses API, Astra can take one hard request — refactor this codebase, research this market, debug this flaky system — and work on it for hours, sometimes more than a day, checking its own progress as it goes. The unit of AI work stops being the message and becomes the task.',
+ undergrad:'Persistent mode sits above the previous maximum effort tier: more reasoning tokens, tool calls, self-verification loops and state carried across a long horizon. That changes engineering practice: task decomposition, checkpointing, cost ceilings and human review gates matter more than prompt wording. Terminal-Bench 4.1 (agentic terminal tasks) at 67.3% OpenAI-reported is the benchmark chosen to sell exactly this. Cost per task at max effort in OpenAI’s table: $6.13 (AA Index tasks), $4.40 (Terminal-Bench) — budget accordingly.',
+ adv:'Long-horizon agency compounds error: per-step reliability p over n steps gives pⁿ success, so verification, rollback and environment feedback are the real technology. Persistent agents also break eval assumptions — capability becomes a function of wall-clock and spend, making “which model is best” ill-posed without a budget axis. Safety surface grows too: hours of autonomous tool use demand sandboxing, least-privilege credentials and audit logs by default.',
+ panels:[
+  {span:'lg:col-span-6',bg:'bg-[#86efac]',captionTop:'Seconds → minutes → shifts',sfx:'PERSISTENT! ⏳',sfxColor:'bg-[#7c3aed] text-white',viz:'agent',
+   bubbles:[{speaker:'Astra',text:'Give me the migration nobody wants. I will plan, edit, test, fail, read the logs and try again — while you sleep.',pos:'left'},{speaker:'The Skeptic',text:'And bill by the token while doing it. Stamina is wonderful; unmonitored stamina is a cost centre.',pos:'right'}],
+   noteEli5:'🎈 101: Chat answers questions. Persistent mode finishes jobs.',
+   noteUndergrad:'🎓 CS: Harness design — tools, tests, checkpoints, stop conditions — determines whether long horizons help or wander.',
+   noteAdv:'🔬 PhD: The binding constraint shifts from model IQ to verification bandwidth: how fast can reality (tests, compilers, users) tell the agent it is wrong?'},
+  {span:'lg:col-span-6',bg:'bg-[#fef08a]',captionTop:'The benchmark behind the pitch',sfx:'67.3%! 🏁',sfxColor:'bg-zinc-900 text-amber-300',viz:'bench',
+   bubbles:[{speaker:'Nishant',text:'Terminal-Bench 4.1, 67.3% — good?',pos:'left'},{speaker:'The Skeptic',text:'OpenAI-reported, max effort, vendor-chosen table. Directionally strong for agentic coding; independently unverified as of Dec 13.',pos:'right'}],
+   noteEli5:'🎈 101: Two-thirds of hard terminal tasks solved — per the vendor.',
+   noteUndergrad:'🎓 CS: Always ask: which effort tier, what cost per task, whose harness, how many runs? A score without a budget is marketing.',
+   noteAdv:'🔬 PhD: Benchmark contamination and harness overfitting inflate agentic scores fastest, because tasks are public and tooling is tunable. Hold-out, refreshed suites are the antidote.'},
+  {span:'lg:col-span-12',bg:'bg-[#ddd6fe]',captionTop:'New job description for humans',sfx:'MANAGER MODE! 🧑‍💼',sfxColor:'bg-[#e11d48] text-white',viz:null,
+   bubbles:[{speaker:'Astra',text:'You stop typing prompts and start writing specs, tests and review criteria. I bring the hours; you bring the judgement.',pos:'left'}],
+   noteEli5:'🎈 101: Your job becomes defining “done” and checking it.',
+   noteUndergrad:'🎓 CS: Spec quality, test coverage and observability are now AI-leverage multipliers for engineering teams.',
+   noteAdv:'🔬 PhD: Organisations, not models, become the bottleneck: review capacity and accountability do not scale with token throughput.'}]},
+{id:7,badge:'Episode 7',title:'Benchmarks, Prices and Skepticism',subtitle:'Reading a launch table like an engineer',color:'#ffd166',teaser:'Trust, then verify — with Lab 1.',
+ eli5:'Launch-day numbers are a shop window: real products, flattering lighting. Astra’s window shows Terminal-Bench 4.1 at 67.3%, an Artificial Analysis Intelligence Index of 64.0, about 25% faster serving, same API price, triple usage. All OpenAI-reported. None of that makes them false — it makes them unpriced risk until independent testers rerun them. Meanwhile the price table is hard fact, and Lab 1 shows why cached tokens at $0.40 change how you should build.',
+ undergrad:'Vendor table (Dec 11): AA Index 64.0 at $6.13/task max effort; Terminal-Bench 4.1 67.3% at $4.40/task; comparisons vs Claude Fable 5.2 / Opus 5.5 and Gemini 4 Neon on OpenAI-chosen suites. Pricing: $8/$0.40/$40 per M tokens ≤272K input, $16/$0.80/$60 above. Plus/Pro/Business: 3× usage, no price change. Serving ~25% faster (OpenAI-reported). CNBC context: 6.2’s weak debut hurt Q4 revenue vs internal targets — incentives to ship and sweeten were strong.',
+ adv:'Three reading rules. (1) Scores at max effort are capability ceilings; production uses lower tiers — demand the cost-quality frontier, not a point. (2) Index composites hide variance; per-task distributions and failure modes matter. (3) Price/allowance moves are revealed efficiency: same price + 3× allowance + 25% speed implies large serving gains (quantisation, speculation, routing, utilisation) — the systems story is the real launch. Independent evals (Artificial Analysis, LMArena-style, your own golden set) arrive over following weeks; update beliefs then.',
+ panels:[
+  {span:'lg:col-span-6',bg:'bg-[#ffd166]',captionTop:'The shop window',sfx:'VENDOR TABLE! 🪟',sfxColor:'bg-[#7c3aed] text-white',viz:'bench',
+   bubbles:[{speaker:'The Skeptic',text:'67.3%, index 64, faster, cheaper per task. Beautiful window. Now show me the stockroom: effort tier, harness, variance.',pos:'left'},{speaker:'Astra',text:'Fair. Judge me on your tasks, at your budget, this week. That is the only benchmark that pays rent.',pos:'right'}],
+   noteEli5:'🎈 101: Vendor numbers = starting hypothesis, not verdict.',
+   noteUndergrad:'🎓 CS: Build a 50-task golden set from your real workload; rerun on every launch. Two hours of evals beats two days of launch threads.',
+   noteAdv:'🔬 PhD: Goodhart applies: once a benchmark sells models, training and harness tuning target it. Rotating private evals are the only stable signal.'},
+  {span:'lg:col-span-6',bg:'bg-[#a5f3fc]',captionTop:'Price is a fact, speed is a claim',sfx:'$8 / $0.40 / $40 💸',sfxColor:'bg-zinc-900 text-amber-300',viz:null,
+   bubbles:[{speaker:'Nishant',text:'Same price, triple usage — so inference got cheaper?',pos:'left'},{speaker:'Astra',text:'That is the tell. Whatever changed inside, serving me costs OpenAI much less than it did a month ago.',pos:'right'}],
+   noteEli5:'🎈 101: Cheaper to run = more for you at the same price.',
+   noteUndergrad:'🎓 CS: Cached input is 20× cheaper than fresh. Architect prompts cache-first: stable system prompt + tools first, volatile content last.',
+   noteAdv:'🔬 PhD: The 272K repricing cliff reveals superlinear long-context cost (attention + KV). Chunk, summarise or retrieve before you brute-force context.'},
+  {span:'lg:col-span-12',bg:'bg-[#fbcfe8]',captionTop:'Why 6.2 haunts this launch',sfx:'REDEMPTION ARC! 🔥',sfxColor:'bg-[#e11d48] text-white',viz:null,
+   bubbles:[{speaker:'The Skeptic',text:'A lukewarm predecessor, a revenue miss, a 24-day turnaround, triple allowance. Astra is a product correction as much as a model release — which is exactly why users may love it.',pos:'left'}],
+   noteEli5:'🎈 101: Competition and disappointed users are great for prices.',
+   noteUndergrad:'🎓 CS: Writing quality and intent understanding — the named 6.2 fixes — are post-training properties. Fast iteration there is a genuine capability.',
+   noteAdv:'🔬 PhD: Preference data at ChatGPT scale is a flywheel no benchmark captures: every thumbs-down is a training signal competitors cannot buy.'}]},
+{id:8,badge:'Episode 8',title:'Limits, Safety and What to Try',subtitle:'The honest ending, plus your homework',color:'#4cc9f0',teaser:'Use it like an engineer, not a fan.',
+ eli5:'Astra hears, watches and persists — and still hallucinates, still inherits biases, still needs checking. Its safety grades match 6.2’s: Critical cyber capability, High bio/chem and self-improvement thresholds under OpenAI’s framework. So use it where verification is cheap: code with tests, research with sources, audio/video summarisation you can spot-check, long tasks with checkpoints. Keep humans on irreversible actions. Then go try it: feed it a meeting recording, a screen capture, and one overnight Codex task.',
+ undergrad:'Practical playbook: (1) Native AV: meeting/call analysis with tone, UI bug videos, lecture capture → notes + timestamps. (2) Persistent mode: migrations, flaky-test hunts, dependency upgrades — with test gates and spend caps. (3) API: cache-first prompts, effort-tier routing (cheap model/tier for easy calls), golden-set evals before migrating. (4) Guardrails: sandbox tools, least-privilege keys, audit logs, human approval for writes/deletes/payments.',
+ adv:'Open questions to track: independent benchmark replication; audio/video token rates and latency; persistent-mode failure modes over day-long horizons; whether 25% serving gains hold under load; and how regulators treat Critical-threshold cyber capability in a consumer product. The deeper shift: models are becoming infrastructure — priced per token, graded by evals, differentiated by systems. Literacy in tokens, attention, training and inference economics is now general engineering literacy.',
+ panels:[
+  {span:'lg:col-span-6',bg:'bg-[#a5f3fc]',captionTop:'Where verification is cheap, Astra shines',sfx:'TRY IT! 🧪',sfxColor:'bg-[#7c3aed] text-white',viz:'senses',
+   bubbles:[{speaker:'Astra',text:'Send me the recording, the bug video, the repo. Then check my work where checking is easy.',pos:'left'},{speaker:'The Skeptic',text:'And keep me away from irreversible buttons until the audit log says otherwise.',pos:'right'}],
+   noteEli5:'🎈 101: Delegate the checkable, supervise the irreversible.',
+   noteUndergrad:'🎓 CS: Tests, types, linters and source citations are verification surfaces — design tasks to maximise them.',
+   noteAdv:'🔬 PhD: Verification bandwidth is the scaling law of agency. Invest in oracles (tests, simulators, formal checks) and agents compound.'},
+  {span:'lg:col-span-6',bg:'bg-[#fef08a]',captionTop:'The risk column, honestly',sfx:'HANDLE WITH CARE! ⚠️',sfxColor:'bg-zinc-900 text-amber-300',viz:'risk',
+   bubbles:[{speaker:'Nishant',text:'What should actually worry me?',pos:'left'},{speaker:'The Skeptic',text:'Confident errors at scale, autonomous tool misuse, and capability evals graded by the vendor. Respect all three; panic about none.',pos:'right'}],
+   noteEli5:'🎈 101: Powerful + fluent + fallible = verify.',
+   noteUndergrad:'🎓 CS: Prompt injection via audio/video content is a new surface: untrusted media is now untrusted instructions. Sanitise accordingly.',
+   noteAdv:'🔬 PhD: Multimodal injection and long-horizon drift are under-evaluated relative to text jailbreaks. Your threat model needs an update.'},
+  {span:'lg:col-span-12',bg:'bg-[#86efac]',captionTop:'Final panel',sfx:'NOW GO BUILD! 🚀',sfxColor:'bg-[#e11d48] text-white',viz:null,
+   bubbles:[{speaker:'Astra',text:'I am tokens, attention, training and stamina — no magic, just compounding engineering. Now take the quiz, then give me a task worth a shift.',pos:'left'}],
+   noteEli5:'🎈 101: You now know what Astra is, what is new, and what to verify.',
+   noteUndergrad:'🎓 CS: Next: run Lab 1 with your real token counts, build a golden set, test persistent mode on one repo task.',
+   noteAdv:'🔬 PhD: Next: re-read Attention Is All You Need, then the Astra launch table, and list every claim still awaiting independent replication.'}]}
+);
+const TRANSLATOR=[
+ ['Token','A chunk of word, sound or scene','BPE / codec units, embedded as vectors','~4 chars/token (EN); cost ∝ tokens'],
+ ['Attention','Every token interviews the past','softmax(QKᵀ/√d)V, multi-head','O(n²d); FlashAttention = IO-aware exact'],
+ ['Pretraining','Reading the library, guessing next','Next-token cross-entropy at scale','Loss ~ power law in compute (scaling laws)'],
+ ['RLHF','Manners school with ranked answers','Preference optimisation (PPO/DPO)','Reward model r(x,y); KL-regularised policy'],
+ ['Reasoning RL','Exam drills with an answer key','RLVR on verifiable tasks','Reward = checker(x,y); inference-time compute'],
+ ['Native multimodal','Hearing the song, not the lyrics','Audio/video tokenised into one stream','Token rate = perception budget (undisclosed)'],
+ ['Persistent mode','Hiring a shift worker','Long-horizon agent loop + tools','Success ~ pⁿ; verification is the constraint'],
+ ['Serving economics','Same price, triple allowance','Caching, speculation, quantisation','Cached input $0.40 vs $8 fresh (20×)']
+];
+const QUIZ=[
+ {q:'What is genuinely new in GPT-6.3 Astra?',options:['A bigger context window only','Native audio/video tokens + persistent mode','Free API access'],answer:1,why:'Sound/motion as tokens and hours-long persistent work are the headline changes (Dec 11, 2026).'},
+ {q:'A token is…',options:['A whole word','A chunk of text/sound/video the model reads','A password'],answer:1,why:'Tokens are the atoms: text pieces, audio units, video patches — one stream.'},
+ {q:'Attention lets each token…',options:['Ignore the past','Weight which earlier tokens matter','Skip training'],answer:1,why:'softmax(QKᵀ/√d)V — relevance-weighted context fetching, every layer.'},
+ {q:'Terminal-Bench 4.1 = 67.3% should be read as…',options:['Independent fact','OpenAI-reported, max-effort, vendor-chosen','A guarantee on your codebase'],answer:1,why:'Vendor table, Dec 11 2026. Verify on your own golden set.'},
+ {q:'Cached input tokens cost…',options:['Same as fresh','$0.40 vs $8 per million (20× cheaper)','More than output'],answer:1,why:'Cache-first prompt design is the biggest API cost lever.'},
+ {q:'Persistent mode changes the unit of work from…',options:['Tokens to words','Messages to tasks/shifts','Chat to email'],answer:1,why:'Hours-to-a-day task execution in Codex/Responses API — specs and verification become your job.'}
+];
+let currentEpisode=0,readAllMode=false,depthMode='eli5';const quizAnswers={};
+function depthBlocks(ep){return [['eli5','🎈 101',ep.eli5,'bg-amber-100'],['undergrad','🎓 CS Lecture',ep.undergrad,'bg-sky-100'],['adv','🔬 PhD',ep.adv,'bg-violet-100']].filter(b=>depthMode==='all'||depthMode===b[0]).map(b=>`<div class="depth-note ${b[3]}"><b>${b[1]}:</b> ${b[2]}</div>`).join('');}
+function panelNote(p){return [['eli5',p.noteEli5,'bg-amber-100'],['undergrad',p.noteUndergrad,'bg-sky-100'],['adv',p.noteAdv,'bg-violet-100']].filter(n=>depthMode==='all'||depthMode===n[0]).map(n=>`<div class="depth-note ${n[2]}">${n[1]}</div>`).join('');}
+function renderEpisodes(){
+ const list=readAllMode?EPISODES:EPISODES.filter(e=>e.id===currentEpisode);
+ document.getElementById('cover').style.display=(readAllMode||currentEpisode===0)?'':'none';
+ document.getElementById('episodes').innerHTML=list.map(ep=>`
+ <section class="comic-box bg-white rounded-2xl p-6 sm:p-8 space-y-6" id="ep-${ep.id}">
+  <div><span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded border-2 border-zinc-900" style="background:${ep.color}">${ep.badge}</span>
+  <h2 class="font-comic-title text-4xl sm:text-5xl mt-2">${ep.title}</h2><p class="font-bold text-zinc-600">${ep.subtitle}</p></div>
+  <div class="space-y-3">${depthBlocks(ep)}</div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">${ep.panels.map(p=>`
+   <article class="${p.span} comic-box-sm ${p.bg} rounded-2xl p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2"><span class="narrator-box bg-white">${p.captionTop}</span>
+    <span class="sfx-badge animate-sfx ${p.sfxColor} px-2.5 py-0.5 text-lg">${p.sfx}</span></div>
+    ${p.viz?`<div class="viz">${VIZ[p.viz]}</div>`:''}
+    ${p.bubbles.map(b=>`<div class="speech-bubble ${b.pos==='right'?'tail-right ml-8':'mr-8'}"><span class="text-xs uppercase tracking-wider text-violet-700">${b.speaker}: </span>${b.text}</div>`).join('')}
+    <div class="space-y-2 pt-2">${panelNote(p)}</div>
+   </article>`).join('')}</div>
+ </section>`).join('');
+ const ep=EPISODES.find(e=>e.id===currentEpisode);
+ document.getElementById('pagerTitle').textContent=readAllMode?'Full Scroll':(ep?`${ep.badge} · ${ep.title}`:'Cover');
+ document.getElementById('pagerTeaser').textContent=readAllMode?'All 8 episodes, top to bottom.':(ep?ep.teaser:'Ready when you are.');
+ document.getElementById('currentEpBadge').textContent=readAllMode?'All':(ep?ep.badge:'Cover');
+}
+function selectEpisode(n){readAllMode=false;currentEpisode=n;renderEpisodes();document.getElementById('drawer').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+function enableReadAll(){readAllMode=true;renderEpisodes();document.getElementById('drawer').classList.add('hidden');document.getElementById('episodes').scrollIntoView({behavior:'smooth'});}
+function stepEpisode(d){if(readAllMode){selectEpisode(d>0?1:0);return;}if(d>0&&currentEpisode>=EPISODES.length){document.getElementById('quiz').scrollIntoView({behavior:'smooth'});return;}selectEpisode(Math.min(EPISODES.length,Math.max(0,currentEpisode+d)));}
+function toggleDrawer(){document.getElementById('drawer').classList.toggle('hidden');}
+function setDepthMode(mode){depthMode=mode;const map={eli5:'depthBtnEli5',undergrad:'depthBtnUndergrad',adv:'depthBtnAdv',all:'depthBtnAll'};Object.entries(map).forEach(([m,id])=>{document.getElementById(id).className='px-2.5 py-1 rounded-lg text-xs font-extrabold transition '+(m===mode?'bg-amber-300 text-zinc-900':'text-zinc-300 hover:text-white');});renderEpisodes();}
+document.getElementById('drawerGrid').innerHTML=EPISODES.map(ep=>`<button onclick="selectEpisode(${ep.id})" class="text-left bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-2"><span class="text-amber-300 text-[11px] font-extrabold uppercase">${ep.badge}</span><span class="block text-white text-xs font-bold leading-snug">${ep.title}</span></button>`).join('');
+document.getElementById('translatorBody').innerHTML=TRANSLATOR.map(r=>`<tr><td class="font-bold">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="font-mono-code text-xs">${r[3]}</td></tr>`).join('');
+function renderQuiz(){let score=0;document.getElementById('quizGrid').innerHTML=QUIZ.map((q,qi)=>{const picked=quizAnswers[qi];if(picked===q.answer)score++;return `<div class="comic-box-sm bg-amber-50 rounded-xl p-4 space-y-2"><p class="font-extrabold">${qi+1}. ${q.q}</p>${q.options.map((o,oi)=>{let cls='bg-white hover:bg-amber-100';if(picked!==undefined&&oi===q.answer)cls='bg-emerald-300';else if(picked===oi)cls='bg-rose-300';return `<button onclick="answerQuiz(${qi},${oi})" class="block w-full text-left border-2 border-zinc-900 rounded-lg px-3 py-2 text-sm font-bold ${cls}">${o}</button>`;}).join('')}${picked!==undefined?`<p class="text-sm font-medium">${picked===q.answer?'✅':'❌'} ${q.why}</p>`:''}</div>`;}).join('');document.getElementById('quizScore').textContent=`${score} / ${QUIZ.length}`;}
+function answerQuiz(qi,oi){quizAnswers[qi]=oi;renderQuiz();}
+function fmt(n){return Math.round(n).toLocaleString();}
+function runCost(){
+ const inp=Math.round(Math.pow(10,parseFloat(document.getElementById('inSlider').value)));
+ const out=Math.round(Math.pow(10,parseFloat(document.getElementById('outSlider').value)));
+ const cache=parseFloat(document.getElementById('cacheSlider').value)/100;
+ const long=inp>272000;
+ const pin=long?16:8,pcache=long?0.8:0.4,pout=long?60:40;
+ const cost=(inp*(1-cache)*pin+inp*cache*pcache+out*pout)/1e6;
+ const noCache=(inp*pin+out*pout)/1e6;
+ document.getElementById('inVal').textContent=fmt(inp);
+ document.getElementById('outVal').textContent=fmt(out);
+ document.getElementById('cacheVal').textContent=Math.round(cache*100)+'%';
+ document.getElementById('costOut').textContent=`${long?'LONG-CONTEXT TIER (>272K): $16/$0.80/$60':'Standard tier: $8/$0.40/$40'} · cost = $${cost.toFixed(4)} per request · $${(cost*1000).toFixed(2)} per 1,000 requests`;
+ document.getElementById('costVerdict').textContent=long?'⚠️ Over 272K input tokens the WHOLE request reprices. Chunk, summarise or retrieve instead of brute-forcing context.':`💡 Caching saves $${(noCache-cost).toFixed(4)} per request here (${noCache>0?Math.round((1-cost/noCache)*100):0}% off). Stable prefix first, volatile content last.`;
+}
+function runTemp(){
+ const t=parseFloat(document.getElementById('tempSlider').value);
+ const base=[['Paris',0.92],['Lyon',0.04],['France',0.025],['banana',0.015]];
+ const scaled=base.map(([w,p])=>[w,Math.pow(p,1/t)]);const sum=scaled.reduce((a,b)=>a+b[1],0);
+ const rows=scaled.map(([w,p])=>[w,Math.max(2,p/sum*100),w==='Paris'?'#06d6a0':(w==='banana'?'#e11d48':'#ffd166'),(p/sum*100).toFixed(1)+'%']);
+ document.getElementById('tempLabel').textContent='T = '+t.toFixed(2);
+ document.getElementById('tempBars').innerHTML=barsViz(rows);
+ document.getElementById('tempVerdict').innerHTML=t<0.3?'🧊 <b>Near-deterministic.</b> Same prompt, same answer. Use for extraction, classification, code.':(t<1.1?'🎲 <b>Balanced.</b> Mostly the favourite, occasional variety. Chat and drafting live here.':'🔥 <b>Chaos mode.</b> Even “banana” gets a real chance. Brainstorming gold, production poison.');
+}
+renderEpisodes();renderQuiz();runCost();runTemp();
+</script>
+</body>
+</html>
