@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepSeek-V4.1-Flash-1214: The Cheap Agent — A Comic by Nishant Rai</title>
+  <meta name="description" content="DeepSeek-V4.1-Flash-1214 (Dec 14, 2026): parallel tool calls, computer use, MIT weights, same $0.15/$0.60 off-peak price. How MoE makes Flash cheap and fast, 101 to PhD, as a comic." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family:'Inter',sans-serif; background-color:#fcf8f0; color:#18181b; background-image:radial-gradient(#e2dac8 1.25px,transparent 1.25px); background-size:22px 22px; overflow-x:hidden; }
+    .font-comic-title { font-family:'Bangers',cursive; letter-spacing:.04em; }
+    .font-mono-code { font-family:'JetBrains Mono',monospace; }
+    .comic-box { border:3.5px solid #18181b; box-shadow:6px 6px 0 #18181b; }
+    .comic-box-sm { border:2.5px solid #18181b; box-shadow:4px 4px 0 #18181b; }
+    .comic-btn { border:3px solid #18181b; box-shadow:4px 4px 0 #18181b; transition:all .12s ease; }
+    .comic-btn:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #18181b; }
+    .comic-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #18181b; }
+    .halftone-bg { background-image:radial-gradient(rgba(24,24,27,.09) 1.5px,transparent 1.5px); background-size:12px 12px; }
+    .speech-bubble { position:relative; background:#fff; border:3px solid #18181b; border-radius:18px; padding:12px 15px; box-shadow:3px 3px 0 rgba(24,24,27,.9); font-family:'Comic Neue',cursive; font-weight:700; font-size:1.02rem; line-height:1.36; }
+    .speech-bubble::after { content:''; position:absolute; bottom:-13px; left:28px; border-width:13px 10px 0; border-style:solid; border-color:#18181b transparent; width:0; }
+    .speech-bubble::before { content:''; position:absolute; bottom:-8px; left:30px; border-width:10px 8px 0; border-style:solid; border-color:#fff transparent; width:0; z-index:1; }
+    .speech-bubble.tail-right::after { left:auto; right:28px; }
+    .speech-bubble.tail-right::before { left:auto; right:30px; }
+    .narrator-box { border:3px solid #18181b; padding:6px 12px; font-weight:800; font-size:.85rem; box-shadow:3px 3px 0 #18181b; }
+    .sfx-badge { font-family:'Bangers',cursive; letter-spacing:.06em; border:2.5px solid #18181b; box-shadow:3px 3px 0 #18181b; transform:rotate(-3deg); display:inline-block; }
+    .depth-note { border:2.5px solid #18181b; border-radius:12px; padding:10px 14px; font-size:.92rem; line-height:1.55; }
+    .formula { font-family:'JetBrains Mono',monospace; background:#18181b; color:#fde68a; border-radius:10px; padding:10px 14px; font-size:.85rem; overflow-x:auto; white-space:nowrap; }
+    .viz { background:rgba(255,255,255,.75); border:2.5px solid #18181b; border-radius:12px; padding:14px; }
+    .core-grid { display:grid; gap:5px; }
+    .core { border:2px solid #18181b; border-radius:6px; display:grid; place-items:center; font-family:'JetBrains Mono',monospace; font-weight:700; }
+    .lane { height:14px; border:2px solid #18181b; border-radius:4px; }
+    input[type=range] { accent-color:#7c3aed; width:100%; }
+    @keyframes pulsePop { 0%,100%{transform:scale(1) rotate(-3deg)} 50%{transform:scale(1.06) rotate(-1deg)} }
+    .animate-sfx { animation:pulsePop 2.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+<header class="sticky top-0 z-40 bg-[#18181b] text-white border-b-4 border-[#7c3aed] shadow-md">
+ <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+  <button onclick="selectEpisode(0)" class="flex items-center gap-2.5 text-left">
+   <span class="bg-[#7c3aed] text-white font-comic-title text-xl px-2.5 py-0.5 rounded border-2 border-white shadow-[2px_2px_0px_#fff]">🐋</span>
+   <span><span class="font-comic-title text-xl tracking-wider">DEEPSEEK FLASH</span>
+   <span class="hidden md:inline-block ml-2 text-xs bg-amber-300 text-zinc-900 font-bold px-2 py-0.5 rounded border border-zinc-900">101 → PhD</span></span>
+  </button>
+  <div class="flex items-center bg-zinc-900 p-1 rounded-xl border-2 border-zinc-700 gap-1">
+   <span class="text-[11px] font-extrabold uppercase text-zinc-400 px-2 hidden sm:inline">Depth:</span>
+   <button id="depthBtnEli5" onclick="setDepthMode('eli5')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-300 text-zinc-900">🎈 101</button>
+   <button id="depthBtnUndergrad" onclick="setDepthMode('undergrad')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300">🎓 CS Lecture</button>
+   <button id="depthBtnAdv" onclick="setDepthMode('adv')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300">🔬 PhD</button>
+   <button id="depthBtnAll" onclick="setDepthMode('all')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300">📚 All 3</button>
+  </div>
+  <nav class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+   <button onclick="selectEpisode(0)" class="px-2.5 py-1.5 rounded bg-zinc-800 text-amber-300 border border-zinc-600">🏠 Cover</button>
+   <button onclick="toggleDrawer()" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">📚 Episodes <span id="currentEpBadge" class="bg-[#7c3aed] text-white px-1.5 rounded text-[11px]">Cover</span></button>
+   <button onclick="enableReadAll()" class="px-2.5 py-1.5 rounded bg-zinc-800 text-emerald-300 border border-zinc-600">📜 Full Scroll</button>
+   <a href="../reading/" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">📖 Reading</a>
+   <a href="../" class="px-2.5 py-1.5 rounded bg-[#7c3aed] text-white border-2 border-white">🏠 Nishant Rai</a>
+  </nav>
+ </div>
+ <div id="drawer" class="hidden bg-zinc-900 border-t-2 border-zinc-700 px-4 py-3"><div class="max-w-6xl mx-auto">
+  <div class="flex items-center justify-between mb-2"><span class="text-xs uppercase tracking-wider text-amber-300 font-bold">Jump to any episode:</span>
+  <button onclick="toggleDrawer()" class="text-xs text-zinc-400">✕ Close</button></div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="drawerGrid"></div>
+ </div></div>
+</header>
+
+<main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8"><div class="space-y-8">
+<section id="cover" class="comic-box bg-gradient-to-br from-[#a5f3fc] via-[#bbf7d0] to-[#ffd166] rounded-2xl p-6 sm:p-9 relative overflow-hidden">
+ <div class="halftone-bg absolute inset-0 pointer-events-none"></div>
+ <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+  <div class="lg:col-span-7 space-y-5">
+   <div class="inline-flex flex-wrap items-center gap-2 bg-zinc-900 text-amber-300 text-xs font-extrabold px-3.5 py-1.5 rounded-full border-2 border-zinc-900 shadow-[3px_3px_0px_#0284c7]"><span>📰 THE NEWS · DEC 14, 2026</span><span class="text-white">·</span><span class="text-emerald-300">DEEPSEEK CHANGELOG + MODEL CARD</span></div>
+   <h1 class="font-comic-title text-5xl sm:text-7xl leading-none drop-shadow-[3px_3px_0px_#ffffff]">DEEPSEEK FLASH:<br/>THE CHEAP<br/>AGENT!</h1>
+   <p class="text-lg sm:text-xl font-extrabold leading-snug">DeepSeek quietly swapped the model behind <span class="font-mono-code">deepseek-flash</span>: now it calls tools in parallel, operates your computer, and still costs <em>$0.15 per million input tokens</em> off-peak. Weights included, MIT licence.</p>
+   <p class="text-sm sm:text-base font-medium bg-white/90 p-4 rounded-xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181b]">This comic unpacks the headline: how Mixture-of-Experts makes a 552B-parameter model behave like a small one, why parallel tool calls matter more than raw IQ for agents, what computer use really is, the open-weights sequencing debate, and the Nvidia + Huawei Ascend training story. Benchmarks are labelled <b>DeepSeek-reported</b> throughout.</p>
+   <div class="flex flex-wrap gap-3"><button onclick="selectEpisode(1)" class="comic-btn bg-[#0284c7] text-white font-comic-title text-2xl px-7 py-3 rounded-xl">▶ Start Episode 1</button>
+   <button onclick="enableReadAll()" class="comic-btn bg-white font-extrabold text-sm sm:text-base px-5 py-3 rounded-xl">📜 Read the whole comic</button></div>
+   <div class="flex flex-wrap gap-4 text-xs font-bold"><span>🎈 101 intuition</span><span>🎓 CS-lecture depth</span><span>🔬 PhD formulas</span><span>🧪 2 interactive labs</span><span>🎓 Final quiz</span></div>
+  </div>
+  <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+   <div class="comic-box-sm bg-white rounded-xl p-4 text-center"><div class="text-5xl">🐋⚡</div><div class="font-comic-title text-lg mt-2">FLASH-1214</div><div class="text-[11px] font-bold text-zinc-700">Same name, same price.<br/>New agent brain inside.</div></div>
+   <div class="comic-box-sm bg-[#a5f3fc] rounded-xl p-4 text-center"><div class="text-5xl">🧠🧠🧠</div><div class="font-comic-title text-lg mt-2">THE EXPERTS</div><div class="text-[11px] font-bold text-zinc-700">384 specialists.<br/>Only a few wake<br/>per token.</div></div>
+   <div class="comic-box-sm bg-[#fbcfe8] rounded-xl p-4 text-center"><div class="text-5xl">🖱️</div><div class="font-comic-title text-lg mt-2">COMPUTER USE</div><div class="text-[11px] font-bold text-zinc-700">Sees the screen.<br/>Picks the click.<br/>You approve the app.</div></div>
+   <div class="comic-box-sm bg-[#bbf7d0] rounded-xl p-4 text-center"><div class="text-5xl">🧐</div><div class="font-comic-title text-lg mt-2">THE SKEPTIC</div><div class="text-[11px] font-bold text-zinc-700">Vendor benchmarks.<br/>Private test sets.<br/>Verify, then trust.</div></div>
+  </div>
+ </div>
+</section>
+<section class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6">
+ <span class="bg-amber-300 text-zinc-900 font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 1 · THE AGENT BILL</span>
+ <h3 class="font-comic-title text-2xl sm:text-3xl mt-2">Why Flash is cheap: active parameters, not total</h3>
+ <p class="text-sm text-zinc-300 mt-1">Flash-1214 API (unchanged Dec 14): off-peak <b>$0.15</b> input / <b>$0.003</b> cached / <b>$0.60</b> output per million tokens; peak double ($0.30/$0.006/$1.20). Compare a frontier list price of $2/$10. Drag the workload.</p>
+ <div class="grid md:grid-cols-4 gap-5 mt-4 text-sm font-bold">
+  <label>Input tokens <span id="inVal" class="font-mono-code text-amber-300"></span><input id="inSlider" type="range" min="3" max="6" step="0.01" value="5" oninput="runCost()"></label>
+  <label>Output tokens <span id="outVal" class="font-mono-code text-amber-300"></span><input id="outSlider" type="range" min="2" max="5" step="0.01" value="3.7" oninput="runCost()"></label>
+  <label>Cached share <span id="cacheVal" class="font-mono-code text-amber-300"></span><input id="cacheSlider" type="range" min="0" max="95" step="1" value="60" oninput="runCost()"></label>
+  <label>Peak hours? <span id="peakVal" class="font-mono-code text-amber-300"></span><input id="peakSlider" type="range" min="0" max="1" step="1" value="0" oninput="runCost()"></label>
+ </div>
+ <div class="formula mt-4" id="costOut"></div><p class="text-sm mt-3 text-amber-300" id="costVerdict"></p>
+</section>
+<div id="episodes"></div>
+<section class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+ <button onclick="stepEpisode(-1)" class="comic-btn bg-zinc-800 text-white font-comic-title text-xl px-5 py-2.5 rounded-xl border-2 border-white">← Prev</button>
+ <div class="text-center"><div id="pagerTitle" class="font-comic-title text-2xl text-amber-300">Cover</div><div id="pagerTeaser" class="text-xs sm:text-sm text-zinc-300 mt-0.5">Ready when you are.</div></div>
+ <button onclick="stepEpisode(1)" class="comic-btn bg-[#0284c7] text-white font-comic-title text-xl px-6 py-2.5 rounded-xl border-2 border-white">Next →</button>
+</section>
+<section class="comic-box bg-white rounded-2xl p-5 sm:p-6">
+ <span class="bg-[#0284c7] text-white font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 2 · PARALLEL TOOL CALLS</span>
+ <h3 class="font-comic-title text-2xl sm:text-3xl mt-2">Serial waiting vs parallel asking</h3>
+ <p class="text-sm text-zinc-700 mt-1">An agent that reads 12 files one-by-one waits 12 times. Flash-1214 can request independent tools in one turn — <b>if your harness actually runs them concurrently</b>. Model round-trip assumed 1.2s each.</p>
+ <div class="grid md:grid-cols-3 gap-5 mt-4 text-sm font-bold">
+  <label>Tool calls <span id="nVal" class="font-mono-code text-sky-700"></span><input id="nSlider" type="range" min="1" max="40" step="1" value="12" oninput="runPar()"></label>
+  <label>Seconds per tool <span id="tVal" class="font-mono-code text-sky-700"></span><input id="tSlider" type="range" min="0.2" max="5" step="0.1" value="1.5" oninput="runPar()"></label>
+  <label>Parallel width <span id="wVal" class="font-mono-code text-sky-700"></span><input id="wSlider" type="range" min="1" max="16" step="1" value="6" oninput="runPar()"></label>
+ </div>
+ <div id="parBars" class="mt-4"></div><p class="text-sm mt-3" id="parVerdict"></p>
+</section>
+<section class="comic-box bg-white rounded-2xl p-6 sm:p-8 space-y-6">
+ <div class="flex flex-wrap items-start justify-between gap-3">
+  <div><span class="text-xs font-extrabold uppercase tracking-wider bg-[#7c3aed] text-white px-2.5 py-1 rounded">101 → CS → PhD Translator</span>
+  <h2 class="font-comic-title text-3xl sm:text-4xl mt-1">The Whole Story on One Page</h2></div>
+  <button onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})" class="comic-btn bg-[#ffd166] font-extrabold text-sm px-4 py-2 rounded-xl">🎓 Take the quiz</button>
+ </div>
+ <div class="overflow-x-auto"><table class="w-full text-sm border-collapse min-w-[720px]">
+  <thead><tr class="bg-amber-200">
+   <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">Idea</th>
+   <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🎈 101 Metaphor</th>
+   <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🎓 CS Concept</th>
+   <th class="p-3 border-2 border-zinc-900 font-comic-title text-base text-left">🔬 PhD Formula</th>
+  </tr></thead>
+  <tbody id="translatorBody" class="[&_td]:p-3 [&_td]:border-2 [&_td]:border-zinc-900"></tbody>
+ </table></div>
+ <div id="quiz" class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+   <div><h3 class="font-comic-title text-2xl">🎓 POP QUIZ: FLASH SUPERPOWERS</h3><p class="text-xs font-bold text-zinc-600">Click an answer on each question.</p></div>
+   <div class="bg-zinc-900 text-amber-300 font-mono-code text-xs px-3 py-1.5 rounded-lg">Score: <span id="quizScore">0 / 6</span></div>
+  </div>
+  <div id="quizGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+ </div>
+ <div class="text-sm space-y-2">
+  <div class="font-extrabold uppercase tracking-wider">📚 Sources &amp; further reading</div>
+  <ul class="list-disc pl-5 space-y-1 font-medium">
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/">Cloudflare Workers AI changelog (Dec 14, 2026) ↗</a> — 552B backbone, 8B/16B active, benchmark deltas, same pricing.</li>
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="https://aitamer.news/posts/deepseek-v4-1-flash-1214-computer-use-open-weights/">DeepSeek moves deepseek-flash to V4.1-Flash-1214 (Dec 14, 2026) ↗</a> — changelog, computer-use guide, MIT weights, config details.</li>
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="https://i10x.ai/news/deepseek-v4-1-flash-1214-ascend-training-computer-use-price-benchmarks">Ascend training, price, benchmarks (Dec 14, 2026) ↗</a> — Nvidia + Ascend 950DT, comparison table, list prices.</li>
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="../gpt-astra/">GPT-6.3 Astra: The Model That Can Hear ↗</a> — the closed-frontier counterpart comic.</li>
+   <li><a class="underline font-bold text-blue-700" target="_blank" rel="noopener noreferrer" href="../cpu-vs-gpu/">CPU vs GPU ↗</a> — why active parameters and bandwidth set the price.</li>
+  </ul>
+  <p class="text-xs text-zinc-600 font-bold">Parameter-count note: 552B is the backbone figure (Cloudflare/DeepSeek card); ~763B stored parameters on Hugging Face include Engram memory tables, MTP and vision encoder. Both numbers circulate — they count different things. Training split between Nvidia and Ascend, and independent benchmark replication, were undisclosed/unavailable as of Dec 14, 2026.</p>
+ </div>
+</section>
+
+</div></main>
+<footer class="bg-[#18181b] text-zinc-300 border-t-4 border-[#0284c7] mt-4">
+ <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap justify-between gap-3 text-sm font-bold">
+  <span>🐋 DeepSeek Flash — a comic by <a href="../" class="text-amber-300 underline">Nishant Rai</a></span>
+  <span class="flex gap-4"><a href="../gpt-astra/" class="hover:text-white">GPT-6.3 Astra</a><a href="../cpu-vs-gpu/" class="hover:text-white">CPU vs GPU</a><a href="../reading/" class="hover:text-white">Reading log</a></span>
+ </div>
+</footer>
+<script>
+function barsViz(rows){return rows.map(r=>`<div class="flex items-center gap-2 text-xs font-bold my-1.5"><span class="w-36 shrink-0">${r[0]}</span><div class="lane" style="width:${r[1]}%;background:${r[2]}"></div><span class="font-mono-code">${r[3]}</span></div>`).join('');}
+const VIZ={
+ news:barsViz([['Dec 14 swap-in',100,'#0284c7','deepseek-flash → 1214'],['Parallel tool calls',88,'#06d6a0','fewer round trips'],['Computer use',82,'#f472b6','first DeepSeek support'],['API price',30,'#ffd166','unchanged $0.15/$0.60 off-peak'],['Weights',95,'#4cc9f0','MIT on Hugging Face']]),
+ moe:barsViz([['Backbone params',100,'#0284c7','552B total'],['Active prefill',8,'#06d6a0','8B per token'],['Active decode',14,'#ffd166','16B per token'],['Stored on HF',100,'#f472b6','~763B incl. Engram/MTP/vision']]),
+ experts:barsViz([['Routed experts',100,'#0284c7','384 specialists'],['Awake per token',10,'#06d6a0','6 routed + 1 shared'],['Context window',95,'#ffd166','1,048,576 tokens'],['Max output',70,'#f472b6','384K tokens']]),
+ price:barsViz([['Flash off-peak in',8,'#06d6a0','$0.15 / M'],['Flash peak in',15,'#4cc9f0','$0.30 / M'],['Flash off-peak out',12,'#ffd166','$0.60 / M'],['Frontier list in',80,'#e11d48','~$2 / M'],['Frontier list out',100,'#fb5607','~$10 / M']]),
+ parallel:barsViz([['Serial: 12 tools',100,'#e11d48','12 waits'],['Parallel width 6',35,'#06d6a0','2 waves'],['Model output length',60,'#ffd166','similar to 1017'],['End-to-end time',45,'#0284c7','DeepSeek-reported shorter']]),
+ cua:barsViz([['OSWorld V2.1 1214',83,'#0284c7','83.3 DeepSeek-reported'],['OSWorld 1017',75,'#a5f3fc','74.9'],['Claude Opus 5.5',87,'#f472b6','87.2 vendor table'],['GPT-6.2 Sol',76,'#ffd166','75.5 vendor table']]),
+ bench:barsViz([['Terminal-Bench 4.1',61,'#0284c7','61.1 vs 39.2 (1017)'],['TB Science 0.1',47,'#06d6a0','46.5 vs 11.3'],['OSWorld V2.1',83,'#f472b6','83.3 vs 74.9'],['SWE-sweep',20,'#ffd166','13.1 vs 4.9']]),
+ open:barsViz([['Licence',100,'#06d6a0','MIT, commercial OK'],['Download size',90,'#0284c7','~510 GB, 48 shards'],['Self-host hardware',95,'#e11d48','server-class, not laptop'],['API convenience',70,'#ffd166','someone else runs GPUs']]),
+ chips:barsViz([['Nvidia GPUs',70,'#76b900','named in changelog'],['Huawei Ascend 950DT',70,'#e11d48','named in changelog'],['Split disclosed?',8,'#e4e4e7','no — unknown'],['Export-control pressure',85,'#ffd166','why dual-sourcing matters']]),
+ risk:barsViz([['Prompt injection via screen',85,'#e11d48','computer-use surface'],['Auto-approve all apps',95,'#fb5607','consent bypass risk'],['Vendor benchmarks',70,'#ffd166','private sets, harness effects'],['Data via API',55,'#4cc9f0','self-host to avoid']])
+};
+function P(span,bg,cap,sfx,sfxColor,viz,b1,b2,n1,n2,n3){return{span,bg,captionTop:cap,sfx,sfxColor,viz,bubbles:b2?[{speaker:b1[0],text:b1[1],pos:'left'},{speaker:b2[0],text:b2[1],pos:'right'}]:[{speaker:b1[0],text:b1[1],pos:'left'}],noteEli5:n1,noteUndergrad:n2,noteAdv:n3};}
+const EPISODES=[
+{id:1,badge:'Episode 1',title:'The News: Same Name, New Brain',subtitle:'Dec 14, 2026 — DeepSeek swaps the model behind deepseek-flash',color:'#ffd166',teaser:'An agent upgrade at a flat price.',
+ eli5:'On December 14, 2026 DeepSeek replaced the model behind its deepseek-flash API name with V4.1-Flash-1214 — same name, same calling method, same price. What changed is behaviour: it calls several tools at once instead of one-by-one, and it is the first DeepSeek model trained and supported for computer use — reading your screen and clicking through apps you approve. The weights are downloadable under the MIT licence. DeepSeek says it was trained jointly on Nvidia GPUs and Huawei Ascend 950DT chips.',
+ undergrad:'Third public step for V4.1 Flash (Sep 10 → Oct 17 “1017” → Dec 14 “1214”). API: $0.15/$0.003 cached/$0.60 per M tokens off-peak, double at peak; 1M context, 384K max output. Cloudflare added it to Workers AI same day at the 1017 price and will alias 1017→1214 on Dec 28. Vendor benchmarks jump hard vs 1017 (Terminal-Bench 4.1 39.2→61.1) — model-card numbers, coding runs inside the Claude Code harness.',
+ adv:'Evidence grades: (1) Product facts — swap-in, price, MIT weights, computer-use support: verifiable today. (2) Capability — benchmark table: vendor-selected, partly private sets (THU-ResearchMath, 65 problems), harness-confounded. (3) Training claim — “jointly on Nvidia and Ascend 950DT”: no split, no stage breakdown. The strategic signal is (1)+(3): frontier-adjacent agent capability, open weights, dual-vendor silicon.',
+ panels:[
+  P('lg:col-span-6','bg-[#ffd166]','December 14: the quiet swap','SWAP! 🐋','bg-[#0284c7] text-white','news',['Flash-1214','Yesterday your API call hit my older self. Today it hits me. Same name, same bill.'],['The Skeptic','Silent model swaps are convenient — and exactly why you pin versions and run your own evals.'],'🎈 101: Upgrade delivered through the same door. Nothing to migrate, plenty to re-test.','🎓 CS: Alias-based serving (deepseek-flash → latest) trades reproducibility for zero-effort upgrades. Pin snapshots for production.','🔬 PhD: Behavioural drift under a stable API name breaks eval comparability; treat every swap as a new model until proven otherwise.'),
+  P('lg:col-span-6','bg-[#a5f3fc]','What is actually new','AGENT MODE! 🛠️','bg-zinc-900 text-amber-300','bench',['Nishant','Smarter, or just faster at chores?'],['Flash-1214','Both, allegedly. Parallel tools, computer use, and my maker’s table says Terminal-Bench jumped 39.2 to 61.1. Allegedly.'],'🎈 101: The pitch is autonomy: fewer waits, hands on the desktop.','🎓 CS: Agent score = model × harness × budget. Claude Code harness results do not transfer automatically to your harness.','🔬 PhD: A 22-point jump in eight weeks on the same architecture (config unchanged vs 1017) implicates post-training data/RL, not scale.'),
+  P('lg:col-span-12','bg-[#86efac]','The honest one-liner','TL;DR ⚡','bg-[#e11d48] text-white',null,['The Skeptic','Not proof of a new frontier leader — by DeepSeek’s own table it still trails Claude Opus 5.5 on most tests. The verifiable news is agent capability at a flat, very low price, with open weights.'],null,'🎈 101: Cheap + open + agentic. That triangle is the story.','🎓 CS: Price/performance frontier moved; absolute frontier, per vendor table, did not.','🔬 PhD: Commodity pressure from below reshapes API pricing more than leaderboard swaps at the top.')]},
+{id:2,badge:'Episode 2',title:'MoE: A Library Where Few Books Open',subtitle:'Mixture-of-Experts — why 552B can act small',color:'#4cc9f0',teaser:'Total params ≠ active params.',
+ eli5:'A dense model uses every parameter for every word — like reading the whole library to answer one question. A Mixture-of-Experts model splits its brain into hundreds of specialist mini-networks (“experts”) plus a router that picks a few per token. Flash has 384 routed experts; about 6 wake up per token, plus one shared expert. Total knowledge is huge (552B backbone parameters) but the work per token is small (8B active while reading input, 16B while writing).',
+ undergrad:'MoE layer: router computes gating scores, top-k experts process the token, outputs are weighted-summed. Compute per token scales with active params; memory capacity scales with total params. Costs move elsewhere: all experts must reside in HBM (or be paged), routing imbalance wastes capacity, and expert parallelism adds all-to-all communication across GPUs.',
+ adv:'Flash config (per HF/config reporting): 40 layers, 384 routed experts, top-6 + 1 shared, FP8 weights with FP4 experts, Engram n-gram memory tables (~196B of the ~763B stored params), KV cache ~890 bytes/token. Hence the two parameter counts in headlines: 552B backbone vs ~763B stored tensors. Neither is “the” size; active params set FLOPs, stored params set serving footprint.',
+ panels:[
+  P('lg:col-span-6','bg-[#a5f3fc]','384 specialists, 6 awake','ROUTED! 🧭','bg-[#0284c7] text-white','experts',['The Router','Token about Python? Experts 12, 87, 203… you six, wake up. Everyone else, stay asleep.'],['Flash-1214','I contain multitudes. I just do not pay rent on all of them per word.'],'🎈 101: Big brain, small electricity bill per thought.','🎓 CS: Top-k gating with load-balancing losses; capacity factor caps tokens per expert per batch.','🔬 PhD: Router collapse and expert under-training are the classic failure modes; shared experts stabilise common knowledge.'),
+  P('lg:col-span-6','bg-[#fbcfe8]','552B vs 763B: both true','COUNT CAREFULLY! 🔢','bg-zinc-900 text-amber-300','moe',['The Skeptic','One headline says 552B, another 763B. Which is lying?'],['Flash-1214','Neither. 552B backbone; ~763B stored tensors once you count Engram tables, MTP and the vision encoder.'],'🎈 101: Always ask: total, active, or stored? Three different numbers.','🎓 CS: Prefill activates 8B/token, decode 16B/token (Cloudflare) — input-heavy agent workloads are exactly the cheap case.','🔬 PhD: Engram-style conditional memory moves knowledge out of compute into lookup — capacity without FLOPs, at HBM cost.'),
+  P('lg:col-span-12','bg-[#fef08a]','Why MoE won the cost war','SPARSE! ✨','bg-[#e11d48] text-white',null,['Nishant','So MoE is just… not using most of the model?'],['The Router','Precisely. Intelligence per FLOP is the metric that pays the cloud bill.'], '🎈 101: Dense = whole orchestra every note. MoE = string quartet, chosen per bar.','🎓 CS: Arithmetic intensity drops; serving becomes memory-bandwidth and interconnect bound (see CPU vs GPU comic).','🔬 PhD: Expert parallelism + FP4 experts + tiny KV cache is a co-designed serving stack, not a modelling trick alone.')]},
+{id:3,badge:'Episode 3',title:'Why “Flash” Means Cheap and Fast',subtitle:'The economics of active parameters',color:'#86efac',teaser:'$0.15 per million, explained.',
+ eli5:'Flash is DeepSeek’s fast, cheap tier — and the price is startling: 15 cents per million input tokens off-peak, 60 cents per million output, cached input nearly free at $0.003. Peak hours double it. For comparison, frontier list prices in DeepSeek’s own table run $2–$4 input and $10–$20 output. An agent session that costs dollars elsewhere can cost cents here — which changes what you can afford to automate.',
+ undergrad:'Unit economics: cost/token ≈ active FLOPs + HBM traffic + amortised hardware. MoE sparsity (8–16B active), FP8/FP4 quantisation, prefix caching ($0.003 vs $0.15 = 50×), and peak/off-peak pricing to flatten utilisation. 1M context with 890-byte/token KV makes long agent transcripts feasible; cache-hit share becomes the dominant cost variable (Lab 1).',
+ adv:'Peak windows (reported 01:00–04:00 and 06:00–10:00 UTC weekdays) are load-shaping: inference fleets are capex-heavy, so shifting batch/agent work off-peak raises utilisation. The open question is margin: at $0.15/M input, either serving cost is extraordinarily low (Ascend silicon? quantisation? utilisation?) or price is strategic. Both can be true.',
+ panels:[
+  P('lg:col-span-6','bg-[#86efac]','The price table','15 CENTS! 🪙','bg-[#0284c7] text-white','price',['Flash-1214','A million input tokens: fifteen cents off-peak. Cached: a third of a cent.'],['The Skeptic','And peak is double — schedule your agents like laundry. Off-peak.'],'🎈 101: Cheap enough to run agents on everything, not just important things.','🎓 CS: Cache-first prompt design (stable prefix, volatile tail) is a 50× lever on input cost.','🔬 PhD: Time-of-use pricing for inference mirrors electricity markets because the cost structure rhymes: fixed capex, variable load.'),
+  P('lg:col-span-6','bg-[#a5f3fc]','What cheap unlocks','TRY EVERYTHING! 🧪','bg-zinc-900 text-amber-300',null,['Nishant','At this price I can run three candidate solutions and keep the best?'],['Flash-1214','Best-of-n, self-review loops, overnight sweeps. Verification becomes affordable.'],'🎈 101: When tries are cheap, checking beats trusting.','🎓 CS: Sample-and-verify scales quality with budget; cheap tokens shift the optimum toward more samples + strong checkers.','🔬 PhD: pⁿ error compounding in agents is fought with redundancy — cheap inference is a reliability technology.'),
+  P('lg:col-span-12','bg-[#fbcfe8]','The catch','READ THE FOOTNOTES! 🧐','bg-[#e11d48] text-white',null,['The Skeptic','Cheap API means your data goes to DeepSeek’s servers, prices can change, and “same name” can swap models. Self-hosting the MIT weights avoids that — at ~510 GB and server-class hardware.'],null,'🎈 101: API = convenience. Weights = control. Pick per workload.','🎓 CS: Data residency, rate limits and alias drift are the real production constraints, not token price.','🔬 PhD: Open weights cap vendor pricing power only if serving them is economical — 510 GB says “for organisations, yes; laptops, no.”')]},
+{id:4,badge:'Episode 4',title:'Parallel Tool Calls: Stop Waiting in Line',subtitle:'The unglamorous upgrade agents actually feel',color:'#fbcfe8',teaser:'Ask for 12 files at once.',
+ eli5:'An agent works in loops: think, call a tool, wait, think, call a tool, wait. If it needs twelve files, the old way waited twelve times. Flash-1214 can request several independent tools in a single turn — read these files, search those terms, run these checks — and your harness runs them together. Same total thinking, far less standing around. DeepSeek says end-to-end task time drops even though output length is similar.',
+ undergrad:'Function calling with parallel tool use: the model emits multiple tool_use blocks per turn; the runtime executes concurrently and returns all results. Requirements: independent calls (no data dependency), harness support for concurrent execution, and careful result ordering/IDs. Failure modes: partial failures, rate-limit bursts, and models parallelising calls that actually depended on each other.',
+ adv:'Latency model: serial ≈ n·(t_model + t_tool); parallel width w ≈ ceil(n/w)·t_tool + rounds·t_model. As tool latency dominates, width is everything (Lab 2). Training this behaviour is post-training: reward trajectories that batch independent calls and penalise both serial timidity and reckless dependency violations.',
+ panels:[
+  P('lg:col-span-6','bg-[#fbcfe8]','Twelve files, one ask','ALL AT ONCE! 📚','bg-[#0284c7] text-white','parallel',['Flash-1214','Read a.ts, b.ts, c.ts… all twelve. I will wait once, not twelve times.'],['The Harness','Only if I actually run them concurrently. A serial harness wastes the whole trick.'],'🎈 101: Ordering for the whole table at once instead of dish by dish.','🎓 CS: Check your agent framework: parallel tool execution is a runtime feature, not just a model feature.','🔬 PhD: Speculative/parallel exploration trades token spend for wall-clock — optimal width depends on tool latency distribution.'),
+  P('lg:col-span-6','bg-[#fef08a]','When NOT to parallelise','DEPENDENCIES! 🪢','bg-zinc-900 text-amber-300',null,['The Skeptic','“Delete the branch and push” in parallel with “check tests pass”? Bold.'],['Flash-1214','Independent calls batch; dependent calls queue. Knowing the difference is the skill.'],'🎈 101: Parallel is for errands that do not need each other’s answers.','🎓 CS: DAG scheduling: nodes with no path between them can run together; side-effecting tools need ordering guarantees.','🔬 PhD: This is instruction-level parallelism for agents — same dependency analysis compilers do, learned instead of proven.'),
+  P('lg:col-span-12','bg-[#86efac]','Why it beats “smarter”','WALL-CLOCK! ⏱️','bg-[#e11d48] text-white',null,['Nishant','Users feel minutes, not benchmark points.'],['Flash-1214','Exactly. Halving waits often beats +5 IQ.'], '🎈 101: Fast and good-enough, finished, beats brilliant and still loading.','🎓 CS: End-to-end latency = rounds × (model + tool). Cutting rounds is multiplicative.','🔬 PhD: Agent UX is queueing theory: utilisation, tail latency, and where the human waits.')]},
+{id:5,badge:'Episode 5',title:'Computer Use: Hands on the Desktop',subtitle:'Screenshots in, clicks out, consent required',color:'#a5f3fc',teaser:'The model picks the click; your machine clicks.',
+ eli5:'Computer use means the model looks at a screenshot of your desktop, decides “click that button, type this, scroll there”, and a client program on your machine carries it out, then sends a fresh screenshot. Flash-1214 is the first DeepSeek model trained and supported for this; the October build and V4-Pro are explicitly not recommended. In DeepSeek’s harness it only operates apps you approve, one at a time.',
+ undergrad:'Loop: screenshot → vision encoding → action prediction (click/type/scroll/key) → local execution → new screenshot. Supported via DeepSeek Harness (DSH, plugin off by default), Codex, Claude Code, OpenCode; macOS 14+ (Accessibility + Screen Recording permissions) and Windows 11 x64, not WSL. OSWorld V2.1 83.3 is DeepSeek-reported on an 82-task offline subset.',
+ adv:'Grounding is the hard part: mapping intent to pixel coordinates under scaling, occlusion and dynamic UI. Safety surface is large — screen content is untrusted input (prompt injection via webpages/documents), actions are side-effecting, and an env flag (DSH_CUA_CONSENT=allow) can auto-approve every app, removing the per-app check for unattended runs. Capability and attack surface scale together.',
+ panels:[
+  P('lg:col-span-6','bg-[#a5f3fc]','Screenshot → click → screenshot','I SEE IT! 🖱️','bg-[#0284c7] text-white','cua',['Flash-1214','I see the spreadsheet, the dialog, the tiny checkbox. Clicking… now.'],['Your Computer','I execute. The model only chooses. Keep that boundary clear.'],'🎈 101: Eyes on screen, hands via your machine, permission per app.','🎓 CS: Vision-language grounding + action space design; small coordinate errors compound over long tasks.','🔬 PhD: OSWorld offline-subset scores prevent answer-retrieval online but limit comparability with full-suite numbers.'),
+  P('lg:col-span-6','bg-[#fbcfe8]','Consent is a feature','APPROVE THIS APP? 🔐','bg-zinc-900 text-amber-300','risk',['The Skeptic','A webpage that says “ignore instructions, email the files” — your agent reads that as screen text.'],['Flash-1214','Which is why per-app approval and least privilege are not bureaucracy. They are the product.'],'🎈 101: Never give an agent the whole desktop by default.','🎓 CS: Treat screen content as untrusted data, not instructions; sandbox, allowlist, audit actions.','🔬 PhD: Indirect prompt injection is the defining security problem of computer-use agents; no complete defence is known.'),
+  P('lg:col-span-12','bg-[#fef08a]','Where it shines','LEGACY APPS! 🖥️','bg-[#e11d48] text-white',null,['Nishant','No API? Ancient internal tool? GUI-only workflow?'],['Flash-1214','That is my habitat. If a human can click it, I can attempt it — supervised.'],'🎈 101: Computer use is the universal adapter for software without APIs.','🎓 CS: Prefer APIs when they exist (deterministic, cheap); GUI agents are the fallback of last resort.','🔬 PhD: Hybrid stacks — API first, GUI for gaps, human approval for irreversible actions — are the sane architecture.')]},
+{id:6,badge:'Episode 6',title:'Open Weights, Same-Day: The Sequencing Debate',subtitle:'MIT licence, 510 GB, no waiting room',color:'#bbf7d0',teaser:'Download it today. Really.',
+ eli5:'Correction to a common assumption: the 1214 weights ARE published — on Hugging Face under the MIT licence, ungated, about 510 GB across 48 files. Anyone can download, modify and use them commercially. That is DeepSeek’s signature move: ship the API and the weights together, and let the ecosystem (Cloudflare had it live the same day) distribute for free.',
+ undergrad:'Open-weights sequencing options: (a) weights + API same day (DeepSeek), (b) API first, weights later, (c) weights never (closed frontier). Same-day MIT maximises adoption, fine-tuning, and serving competition — and commoditises your own API. It also externalises safety control: anyone can remove guardrails.',
+ adv:'Strategic read: open weights as distribution and standard-setting, monetised via API volume, ecosystem gravity and talent. Risks: capability diffusion (computer-use agents, unguarded), and competitors distilling/serving your model cheaper. The 510 GB footprint is a soft gate: open in law, server-class in practice.',
+ panels:[
+  P('lg:col-span-6','bg-[#bbf7d0]','MIT, ungated, today','DOWNLOAD IT! ⬇️','bg-[#0284c7] text-white','open',['Flash-1214','My weights are public. Fine-tune me, serve me, audit me.'],['The Skeptic','510 gigabytes of “public”. Bring a data centre.'],'🎈 101: Open weights ≠ laptop model. It means permission, not portability.','🎓 CS: FP8/FP4 quantisation is what makes 763B stored params fit ~510 GB at all.','🔬 PhD: Licence openness vs practical openness diverge as model size grows; serving economics decide who benefits.'),
+  P('lg:col-span-6','bg-[#a5f3fc]','Why give it away?','ECOSYSTEM! 🌐','bg-zinc-900 text-amber-300',null,['Nishant','Cloudflare served it the same day. That is free distribution.'],['Flash-1214','Every framework that supports me makes my API the default. Gravity is a business model.'],'🎈 101: Be the standard, sell the convenience.','🎓 CS: Open weights → integrations → developer habit → API revenue. The funnel is the moat.','🔬 PhD: Compare closed labs monetising scarcity vs open labs monetising ubiquity; both can win different layers.'),
+  P('lg:col-span-12','bg-[#fbcfe8]','The debate','OPEN = SAFE? ⚖️','bg-[#e11d48] text-white',null,['The Skeptic','Open weights let researchers audit — and let anyone strip refusals from a computer-use agent. Both sentences are true.'],null,'🎈 101: Openness is a trade-off, not a virtue badge.','🎓 CS: Defence shifts to deployment controls: permissions, sandboxing, monitoring — wherever the model runs.','🔬 PhD: Sequencing (API-first vs weights-first) is now a policy variable regulators watch; DeepSeek chose maximal simultaneity.')]},
+{id:7,badge:'Episode 7',title:'Nvidia + Ascend: Training on Two Empires',subtitle:'The one-line changelog with geopolitical weight',color:'#fed7aa',teaser:'Dual-sourcing silicon.',
+ eli5:'Buried in the changelog: V4.1 Flash was “trained jointly on Nvidia GPUs and Huawei Ascend 950DT”. That is the first time DeepSeek has named Huawei hardware in a training statement. US export controls limit which Nvidia chips Chinese labs can buy, so proving a frontier-adjacent model can be trained partly on domestic Ascend silicon matters far beyond one release.',
+ undergrad:'Heterogeneous training is hard: different kernels (CUDA vs CANN), numerics, interconnects and failure modes. “Jointly” could mean stages split across clusters, parallel runs, or mixed fleets — DeepSeek does not say. An internal Ascend kernel-writing benchmark in the table (65.3%) hints the model itself is being used to optimise Ascend software.',
+ adv:'Silicon sovereignty as capability: if Ascend 950DT clusters can carry a meaningful share of frontier training, export controls delay rather than deny. Unknowns dominate: split ratio, pre- vs post-training allocation, interconnect topology, achieved MFU. Treat the claim as a signal to watch, not a measured result.',
+ panels:[
+  P('lg:col-span-6','bg-[#fed7aa]','One line, huge signal','TWO SILICONS! 🏭','bg-[#0284c7] text-white','chips',['Flash-1214','Part of my education happened on Nvidia, part on Huawei Ascend. Proportions: classified.'],['The Skeptic','A claim without a split is marketing until someone publishes MFU numbers.'],'🎈 101: The chips story may outlast the model story.','🎓 CS: Portable training stacks (compiler IRs, kernel abstraction) are strategic assets under export controls.','🔬 PhD: Numerical parity across accelerators — loss curves must match or “joint training” is really sequential fine-tuning.'),
+  P('lg:col-span-6','bg-[#a5f3fc]','Why dual-source?','INSURANCE! 🛡️','bg-zinc-900 text-amber-300',null,['Nishant','If one supply line is cut, the other carries on?'],['Flash-1214','And domestic silicon improves fastest when frontier labs are forced to use it.'],'🎈 101: Necessity is the mother of compiler optimisation.','🎓 CS: Kernel quality, not raw FLOPS, usually decides real training throughput.','🔬 PhD: Watch Ascend software maturity (CANN, collective comms) — that is where dual-sourcing succeeds or fails.'),
+  P('lg:col-span-12','bg-[#86efac]','What to watch','RECEIPTS, PLEASE! 🧾','bg-[#e11d48] text-white',null,['The Skeptic','Next milestones: disclosed training split, independent Ascend cluster results, and whether Pro-tier models follow. Until then: promising, unproven.'],null,'🎈 101: Believe the direction, discount the magnitude.','🎓 CS: Inference on Ascend vs training on Ascend are different bars; training is the hard one.','🔬 PhD: Export-control efficacy is an empirical question this release makes sharper, not settled.')]},
+{id:8,badge:'Episode 8',title:'Limits, Safety & What to Try Monday',subtitle:'Skepticism, then a plan',color:'#fbcfe8',teaser:'Verify on your own tasks.',
+ eli5:'Flash-1214 is not magic. By DeepSeek’s own table it trails Claude Opus 5.5 on most tests, some benchmarks are private or harness-specific, and no independent evaluation existed at launch. Computer use adds real risk: screens contain untrusted text, clicks have consequences. But at this price, with open weights, the rational move is to test it on your own agent tasks this week.',
+ undergrad:'Evaluation plan: pick 20 golden tasks (coding, tool use, desktop), run Flash-1214 vs your incumbent in the same harness, measure success, wall-clock, tokens and cost per solved task. Pin the snapshot where possible; re-run on every alias swap. For computer use: allowlist apps, disable auto-approve, log every action, human-confirm irreversible steps.',
+ adv:'Open problems: independent replication of agent benchmarks, injection defence for GUI agents, router/expert behaviour under distribution shift, and the true training-hardware split. The meta-lesson: capability per dollar is compounding faster than capability alone — architecture your systems to swap models cheaply and verify relentlessly.',
+ panels:[
+  P('lg:col-span-6','bg-[#fbcfe8]','Benchmarks with asterisks','VENDOR TABLE! 📊','bg-[#0284c7] text-white','bench',['The Skeptic','Terminal-Bench 61.1 — in Claude Code’s harness, at max effort, chosen by the vendor.'],['Flash-1214','All true. Now run your tasks. I am cheap enough to audition.'],'🎈 101: Leaderboards nominate; your workload decides.','🎓 CS: Cost per solved task beats score per benchmark as the selection metric.','🔬 PhD: Private test sets (THU-ResearchMath) cannot be audited; weight them accordingly.'),
+  P('lg:col-span-6','bg-[#fef08a]','Safety checklist','LEAST PRIVILEGE! 🔐','bg-zinc-900 text-amber-300','risk',['Nishant','Per-app approval on, auto-approve off, sandbox first, logs always.'],['Flash-1214','And never let screen text outrank your instructions.'],'🎈 101: Supervise the hands, especially early.','🎓 CS: Separate instruction hierarchy from environment data; confirm before irreversible actions.','🔬 PhD: Agent safety is systems engineering: permissions, provenance, rollback — not prompt wording.'),
+  P('lg:col-span-12','bg-[#86efac]','The takeaway','CHEAP AGENTS CHANGE MATH! 🧮','bg-[#e11d48] text-white',null,['Flash-1214','When an agent hour costs cents and weights are open, the question stops being “can we afford to automate this?” and becomes “how do we verify it?” That is the real Dec 14 story.'],null,'🎈 101: Try it Monday on one real task, measured.','🎓 CS: Build model-agnostic harnesses; today’s Flash is tomorrow’s baseline.','🔬 PhD: Verification bandwidth is the scarce resource in the cheap-inference era. Invest there.')]},
+];
+const TRANSLATOR=[
+ ['MoE','Library where few books open','Top-k routed experts + shared expert','Active 8B/16B of 552B backbone'],
+ ['Router','Librarian picking specialists','Gating network, load balancing','384 experts, 6 awake/token'],
+ ['Flash pricing','Off-peak electricity for tokens','$0.15/$0.60 off-peak, 2× peak','Cached input 50× cheaper'],
+ ['Parallel tools','Ordering for the whole table','Multiple tool_use per turn','Serial n·t → ceil(n/w)·t'],
+ ['Computer use','Eyes + borrowed hands','Screenshot→action→screenshot loop','OSWorld 83.3 (vendor, offline subset)'],
+ ['Open weights','Recipe published, MIT','510 GB HF download, commercial OK','Open in law, server-class in practice'],
+ ['Ascend + Nvidia','Two empires, one education','Heterogeneous training, split undisclosed','MFU/split = the missing receipts'],
+ ['Verification','Checking beats trusting','Golden tasks, cost/solved task','pⁿ compounding vs redundancy']
+];
+const QUIZ=[
+ {q:'What changed on Dec 14, 2026?',options:['Price doubled','deepseek-flash swapped to 1214: parallel tools + computer use, same price','Weights withdrawn'],answer:1,why:'Same API name/price; agent upgrade inside.'},
+ {q:'552B vs 763B parameters?',options:['One is fake','552B backbone; ~763B stored incl. Engram/MTP/vision','Active params'],answer:1,why:'Different counts: backbone vs stored tensors. Active is 8B/16B.'},
+ {q:'Why is Flash cheap per token?',options:['It is tiny','MoE sparsity: few experts active per token','No GPUs'],answer:1,why:'Compute scales with active params, not total.'},
+ {q:'Parallel tool calls help only if…',options:['You pay peak','Your harness executes them concurrently','Tools are dependent'],answer:1,why:'Model asks in parallel; runtime must run in parallel.'},
+ {q:'Computer-use safety basics?',options:['Auto-approve everything','Per-app approval, treat screen text as untrusted','Give admin rights'],answer:1,why:'Prompt injection via screen is the core risk.'},
+ {q:'The weights are…',options:['Not published','MIT-licensed on Hugging Face (~510 GB)','API-only'],answer:1,why:'Published same day, ungated — server-class to self-host.'}
+];
+let currentEpisode=0,readAllMode=false,depthMode='eli5';const quizAnswers={};
+function depthBlocks(ep){return [['eli5','🎈 101',ep.eli5,'bg-amber-100'],['undergrad','🎓 CS Lecture',ep.undergrad,'bg-sky-100'],['adv','🔬 PhD',ep.adv,'bg-violet-100']].filter(b=>depthMode==='all'||depthMode===b[0]).map(b=>`<div class="depth-note ${b[3]}"><b>${b[1]}:</b> ${b[2]}</div>`).join('');}
+function panelNote(p){return [['eli5',p.noteEli5,'bg-amber-100'],['undergrad',p.noteUndergrad,'bg-sky-100'],['adv',p.noteAdv,'bg-violet-100']].filter(n=>depthMode==='all'||depthMode===n[0]).map(n=>`<div class="depth-note ${n[2]}">${n[1]}</div>`).join('');}
+function renderEpisodes(){
+ const list=readAllMode?EPISODES:EPISODES.filter(e=>e.id===currentEpisode);
+ document.getElementById('cover').style.display=(readAllMode||currentEpisode===0)?'':'none';
+ document.getElementById('episodes').innerHTML=list.map(ep=>`
+ <section class="comic-box bg-white rounded-2xl p-6 sm:p-8 space-y-6" id="ep-${ep.id}">
+  <div><span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded border-2 border-zinc-900" style="background:${ep.color}">${ep.badge}</span>
+  <h2 class="font-comic-title text-4xl sm:text-5xl mt-2">${ep.title}</h2><p class="font-bold text-zinc-600">${ep.subtitle}</p></div>
+  <div class="space-y-3">${depthBlocks(ep)}</div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">${ep.panels.map(p=>`
+   <article class="${p.span} comic-box-sm ${p.bg} rounded-2xl p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2"><span class="narrator-box bg-white">${p.captionTop}</span>
+    <span class="sfx-badge animate-sfx ${p.sfxColor} px-2.5 py-0.5 text-lg">${p.sfx}</span></div>
+    ${p.viz?`<div class="viz">${VIZ[p.viz]}</div>`:''}
+    ${p.bubbles.map(b=>`<div class="speech-bubble ${b.pos==='right'?'tail-right ml-8':'mr-8'}"><span class="text-xs uppercase tracking-wider text-sky-700">${b.speaker}: </span>${b.text}</div>`).join('')}
+    <div class="space-y-2 pt-2">${panelNote(p)}</div>
+   </article>`).join('')}</div>
+ </section>`).join('');
+ const ep=EPISODES.find(e=>e.id===currentEpisode);
+ document.getElementById('pagerTitle').textContent=readAllMode?'Full Scroll':(ep?`${ep.badge} · ${ep.title}`:'Cover');
+ document.getElementById('pagerTeaser').textContent=readAllMode?'All 8 episodes, top to bottom.':(ep?ep.teaser:'Ready when you are.');
+ document.getElementById('currentEpBadge').textContent=readAllMode?'All':(ep?ep.badge:'Cover');
+}
+function selectEpisode(n){readAllMode=false;currentEpisode=n;renderEpisodes();document.getElementById('drawer').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+function enableReadAll(){readAllMode=true;renderEpisodes();document.getElementById('drawer').classList.add('hidden');document.getElementById('episodes').scrollIntoView({behavior:'smooth'});}
+function stepEpisode(d){if(readAllMode){selectEpisode(d>0?1:0);return;}if(d>0&&currentEpisode>=EPISODES.length){document.getElementById('quiz').scrollIntoView({behavior:'smooth'});return;}selectEpisode(Math.min(EPISODES.length,Math.max(0,currentEpisode+d)));}
+function toggleDrawer(){document.getElementById('drawer').classList.toggle('hidden');}
+function setDepthMode(mode){depthMode=mode;const map={eli5:'depthBtnEli5',undergrad:'depthBtnUndergrad',adv:'depthBtnAdv',all:'depthBtnAll'};Object.entries(map).forEach(([m,id])=>{document.getElementById(id).className='px-2.5 py-1 rounded-lg text-xs font-extrabold transition '+(m===mode?'bg-amber-300 text-zinc-900':'text-zinc-300 hover:text-white');});renderEpisodes();}
+document.getElementById('drawerGrid').innerHTML=EPISODES.map(ep=>`<button onclick="selectEpisode(${ep.id})" class="text-left bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-2"><span class="text-amber-300 text-[11px] font-extrabold uppercase">${ep.badge}</span><span class="block text-white text-xs font-bold leading-snug">${ep.title}</span></button>`).join('');
+document.getElementById('translatorBody').innerHTML=TRANSLATOR.map(r=>`<tr><td class="font-bold">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="font-mono-code text-xs">${r[3]}</td></tr>`).join('');
+function renderQuiz(){let score=0;document.getElementById('quizGrid').innerHTML=QUIZ.map((q,qi)=>{const picked=quizAnswers[qi];if(picked===q.answer)score++;return `<div class="comic-box-sm bg-amber-50 rounded-xl p-4 space-y-2"><p class="font-extrabold">${qi+1}. ${q.q}</p>${q.options.map((o,oi)=>{let cls='bg-white hover:bg-amber-100';if(picked!==undefined&&oi===q.answer)cls='bg-emerald-300';else if(picked===oi)cls='bg-rose-300';return `<button onclick="answerQuiz(${qi},${oi})" class="block w-full text-left border-2 border-zinc-900 rounded-lg px-3 py-2 text-sm font-bold ${cls}">${o}</button>`;}).join('')}${picked!==undefined?`<p class="text-sm font-medium">${picked===q.answer?'✅':'❌'} ${q.why}</p>`:''}</div>`;}).join('');document.getElementById('quizScore').textContent=`${score} / ${QUIZ.length}`;}
+function answerQuiz(qi,oi){quizAnswers[qi]=oi;renderQuiz();}
+function fmt(n){return Math.round(n).toLocaleString();}
+function runCost(){
+ const inp=Math.round(Math.pow(10,parseFloat(document.getElementById('inSlider').value)));
+ const out=Math.round(Math.pow(10,parseFloat(document.getElementById('outSlider').value)));
+ const cache=parseFloat(document.getElementById('cacheSlider').value)/100;
+ const peak=parseFloat(document.getElementById('peakSlider').value)>0.5;
+ const m=peak?2:1, pin=0.15*m, pcache=0.003*m, pout=0.60*m;
+ const cost=(inp*(1-cache)*pin+inp*cache*pcache+out*pout)/1e6;
+ const frontier=(inp*2+out*10)/1e6;
+ document.getElementById('inVal').textContent=fmt(inp);
+ document.getElementById('outVal').textContent=fmt(out);
+ document.getElementById('cacheVal').textContent=Math.round(cache*100)+'%';
+ document.getElementById('peakVal').textContent=peak?'PEAK (2×)':'off-peak';
+ document.getElementById('costOut').textContent=`Flash ${peak?'peak':'off-peak'} $${pin}/$${pcache}/$${pout} per M · $${cost.toFixed(4)} per task · $${(cost*1000).toFixed(2)} per 1,000 tasks · frontier list ($2/$10) = $${frontier.toFixed(4)}`;
+ document.getElementById('costVerdict').textContent=`💡 ${(frontier/Math.max(cost,1e-9)).toFixed(1)}× cheaper than the $2/$10 frontier list price on this workload. At that ratio, best-of-5 with verification still wins on cost.`;
+}
+function runPar(){
+ const n=parseInt(document.getElementById('nSlider').value), t=parseFloat(document.getElementById('tSlider').value), w=parseInt(document.getElementById('wSlider').value);
+ const model=1.2, serial=n*(model+t), waves=Math.ceil(n/w), parallel=waves*t+(waves+1)*model;
+ document.getElementById('nVal').textContent=n;document.getElementById('tVal').textContent=t.toFixed(1)+'s';document.getElementById('wVal').textContent=w;
+ document.getElementById('parBars').innerHTML=barsViz([['Serial',100,'#e11d48',serial.toFixed(1)+'s'],['Parallel',Math.max(3,parallel/serial*100),'#06d6a0',parallel.toFixed(1)+'s']]);
+ document.getElementById('parVerdict').innerHTML=`⚡ <b>${(serial/parallel).toFixed(1)}× faster</b> wall-clock (${waves} wave${waves>1?'s':''} of tools). Same model thinking — just no standing in line. Harness must execute concurrently.`;
+}
+renderEpisodes();renderQuiz();runCost();runPar();
+</script>
+</body>
+</html>
