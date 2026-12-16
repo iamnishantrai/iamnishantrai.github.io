@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="scroll-smooth">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Decision Models: The AI That Stopped Writing — A Comic by Nishant Rai</title>
+<meta name="description" content="On 15 Dec 2026 Google released Gemini Decision 2 and NVIDIA released the open Nemotron 3.5 Decision 8B. Why decision models return probabilities instead of paragraphs, how calibration and thresholds work, and where agents use them — 101 to PhD, as a comic."/>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Inter',sans-serif;background-color:#fcf8f0;color:#18181b;background-image:radial-gradient(#e2dac8 1.25px,transparent 1.25px);background-size:22px 22px;overflow-x:hidden}
+.font-comic-title{font-family:'Bangers',cursive;letter-spacing:.04em}.font-mono-code{font-family:'JetBrains Mono',monospace}
+.comic-box{border:3.5px solid #18181b;box-shadow:6px 6px 0 #18181b}.comic-box-sm{border:2.5px solid #18181b;box-shadow:4px 4px 0 #18181b}
+.comic-btn{border:3px solid #18181b;box-shadow:4px 4px 0 #18181b;transition:all .12s ease}.comic-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #18181b}
+.speech-bubble{position:relative;background:#fff;border:3px solid #18181b;border-radius:18px;padding:12px 15px;box-shadow:3px 3px 0 rgba(24,24,27,.9);font-family:'Comic Neue',cursive;font-weight:700;font-size:1.02rem;line-height:1.36}
+.narrator-box{border:3px solid #18181b;padding:6px 12px;font-weight:800;font-size:.85rem;box-shadow:3px 3px 0 #18181b}
+.sfx-badge{font-family:'Bangers',cursive;letter-spacing:.06em;border:2.5px solid #18181b;box-shadow:3px 3px 0 #18181b;transform:rotate(-3deg);display:inline-block}
+.depth-note{border:2.5px solid #18181b;border-radius:12px;padding:10px 14px;font-size:.92rem;line-height:1.55}
+.formula{font-family:'JetBrains Mono',monospace;background:#18181b;color:#fde68a;border-radius:10px;padding:10px 14px;font-size:.85rem;overflow-x:auto;white-space:nowrap}
+.bar-track{height:26px;border:2.5px solid #18181b;border-radius:999px;background:#fff;overflow:hidden}
+.bar-fill{height:100%;transition:width .35s ease}
+input[type=range]{accent-color:#7c3aed;width:100%}
+@keyframes pulsePop{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.06) rotate(-1deg)}}.animate-sfx{animation:pulsePop 2.4s ease-in-out infinite}
+</style></head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-40 bg-[#18181b] text-white border-b-4 border-[#7c3aed] shadow-md">
+<div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+<a href="#cover" class="flex items-center gap-2.5"><span class="bg-[#7c3aed] text-white font-comic-title text-xl px-2.5 py-0.5 rounded border-2 border-white shadow-[2px_2px_0px_#fff]">⚖️</span><span class="font-comic-title text-xl tracking-wider">DECISION MODELS</span><span class="hidden md:inline-block ml-2 text-xs bg-amber-300 text-zinc-900 font-bold px-2 py-0.5 rounded border border-zinc-900">101 → PhD</span></a>
+<nav class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+<a href="#episodes" class="px-2.5 py-1.5 rounded bg-zinc-800 text-amber-300 border border-zinc-600">📚 Episodes</a>
+<a href="#labs" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">🧪 Labs</a>
+<a href="#quiz" class="px-2.5 py-1.5 rounded bg-zinc-800 text-emerald-300 border border-zinc-600">🎓 Quiz</a>
+<a href="../reading/" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">📖 Reading</a>
+<a href="../" class="px-2.5 py-1.5 rounded bg-[#7c3aed] text-white border-2 border-white">🏠 Nishant Rai</a></nav></div></header>
+
+<main class="max-w-6xl w-full mx-auto px-4 py-6 sm:py-8"><div class="space-y-8">
+<section id="cover" class="comic-box bg-gradient-to-br from-[#ddd6fe] via-[#bae6fd] to-[#ffd166] rounded-2xl p-6 sm:p-9 relative overflow-hidden">
+<div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-7 space-y-5">
+<div class="inline-flex flex-wrap items-center gap-2 bg-zinc-900 text-amber-300 text-xs font-extrabold px-3.5 py-1.5 rounded-full border-2 border-zinc-900 shadow-[3px_3px_0px_#7c3aed]"><span>📰 THE NEWS · 15 DEC 2026</span><span class="text-white">·</span><span class="text-emerald-300">GOOGLE + NVIDIA, SAME DAY</span></div>
+<h1 class="font-comic-title text-5xl sm:text-7xl leading-none drop-shadow-[3px_3px_0px_#ffffff]">THE AI THAT<br/>STOPPED<br/>WRITING!</h1>
+<p class="text-lg sm:text-xl font-extrabold leading-snug">On one day, Google shipped <em>Gemini Decision 2</em> and NVIDIA shipped the open <em>Nemotron 3.5 Decision 8B</em>. Neither writes you a paragraph. Both answer with <span class="bg-amber-200 px-1">probabilities</span> — and that changes how agents are built.</p>
+<p class="text-sm sm:text-base font-medium bg-white/90 p-4 rounded-xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181b]">A chat model asked “is this ticket urgent?” writes an essay, and your code has to dig a yes or no out of it — with no idea how sure the model was. A decision model takes the evidence, a fixed question and a fixed list of options, and returns a score for every option in one pass. This comic explains why that boring-sounding trick is suddenly a frontier category: classifiers vs generators, one forward pass, calibration, thresholds, routing, and the ways a confident number can still lie to you. Vendor numbers are labelled as vendor-reported throughout.</p>
+<div class="flex flex-wrap gap-3"><a href="#episodes" class="comic-btn bg-[#7c3aed] text-white font-comic-title text-2xl px-7 py-3 rounded-xl">▶ Start Episode 1</a>
+<a href="#labs" class="comic-btn bg-white font-extrabold text-sm sm:text-base px-5 py-3 rounded-xl">🧪 Play with the labs</a></div>
+<div class="flex flex-wrap gap-4 text-xs font-bold"><span>🎈 101 intuition</span><span>🎓 CS-lecture depth</span><span>🔬 PhD formulas</span><span>🧪 2 interactive labs</span><span>🎓 Final quiz</span></div></div>
+<div class="lg:col-span-5 grid grid-cols-2 gap-4">
+<div class="comic-box-sm bg-white rounded-xl p-4 text-center"><div class="text-5xl">⚖️</div><div class="font-comic-title text-lg mt-2">THE JUDGE</div><div class="text-[11px] font-bold text-zinc-700">Evidence in.<br/>Probabilities out.<br/>No essay.</div></div>
+<div class="comic-box-sm bg-[#bae6fd] rounded-xl p-4 text-center"><div class="text-5xl">✍️🚫</div><div class="font-comic-title text-lg mt-2">ZERO TOKENS OUT</div><div class="text-[11px] font-bold text-zinc-700">Google: $0.10 / 1M input.<br/>$0 output.<br/>120–170 ms.</div></div>
+<div class="comic-box-sm bg-[#bbf7d0] rounded-xl p-4 text-center"><div class="text-5xl">🔓</div><div class="font-comic-title text-lg mt-2">THE OPEN ONE</div><div class="text-[11px] font-bold text-zinc-700">NVIDIA 8B, open weights.<br/>~18 ms median*<br/>on one GPU.</div></div>
+<div class="comic-box-sm bg-[#fbcfe8] rounded-xl p-4 text-center"><div class="text-5xl">🧐</div><div class="font-comic-title text-lg mt-2">THE SKEPTIC</div><div class="text-[11px] font-bold text-zinc-700">0.98 sure —<br/>but is it<br/><em>calibrated</em>?</div></div>
+</div></div></section>
+
+<div id="episodes" class="space-y-8"></div>
+
+<section id="labs" class="space-y-8">
+<div class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6">
+<span class="bg-amber-300 text-zinc-900 font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 1 · THE THRESHOLD</span>
+<h3 class="font-comic-title text-2xl sm:text-3xl mt-2">Where do you draw the line?</h3>
+<p class="text-sm text-zinc-300 mt-1">A decision model gives you a probability; <b>your code</b> picks the threshold. Drag it. Below the line: auto-approve. Above it: escalate to a bigger model or a human. Watch the trade-off — a lower threshold catches more danger but sends more harmless cases to review.</p>
+<div class="grid md:grid-cols-2 gap-6 mt-5">
+<div>
+<label class="text-sm font-bold">Escalate when P(risky) ≥ <span id="thrVal" class="font-mono-code text-amber-300"></span>
+<input id="thrSlider" type="range" min="5" max="95" step="1" value="70" oninput="runThreshold()"></label>
+<div class="mt-4 space-y-3 text-sm font-bold">
+<div>🚨 Risky cases caught <span id="caughtVal" class="float-right font-mono-code text-emerald-300"></span><div class="bar-track mt-1"><div id="caughtBar" class="bar-fill bg-emerald-400"></div></div></div>
+<div>🙂 Harmless cases sent to review <span id="reviewVal" class="float-right font-mono-code text-amber-300"></span><div class="bar-track mt-1"><div id="reviewBar" class="bar-fill bg-amber-400"></div></div></div>
+<div>💸 Expected cost / 1,000 cases <span id="costVal" class="float-right font-mono-code text-rose-300"></span></div>
+</div></div>
+<div class="text-sm leading-relaxed text-zinc-200">
+<p><b>Illustrative model:</b> 1,000 cases, 5% truly risky. Scores are drawn from two overlapping distributions (risky centred at 0.8, harmless at 0.3). A missed risky case costs 100 units; a needless review costs 1.</p>
+<p class="mt-3">Notice the optimum is nowhere near 0.5. The right threshold comes from <b>your costs</b>, not from the model's confidence — and it must be re-fitted whenever the score distribution changes, which is exactly what Google warns about when migrating from Decision 1 to Decision 2.</p>
+<p id="thrVerdict" class="mt-3 bg-zinc-800 border-2 border-amber-300 rounded-xl p-3 font-bold text-amber-200"></p>
+</div></div></div>
+
+<div class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6">
+<span class="bg-amber-300 text-zinc-900 font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 2 · THE LATENCY BILL</span>
+<h3 class="font-comic-title text-2xl sm:text-3xl mt-2">Why agents can't afford an essay per decision</h3>
+<p class="text-sm text-zinc-300 mt-1">Every agent step hides small judgement calls: which tool, is this safe, is this passage relevant, escalate or not? Drag the sliders and compare paying a generative model to <em>write</em> each answer vs a decision model scoring it in one pass.</p>
+<div class="grid md:grid-cols-3 gap-5 mt-5 text-sm font-bold">
+<label>Decisions per task <span id="decVal" class="font-mono-code text-amber-300"></span><input id="decSlider" type="range" min="1" max="200" step="1" value="40" oninput="runLatency()"></label>
+<label>Generative answer <span id="genVal" class="font-mono-code text-amber-300"></span><input id="genSlider" type="range" min="200" max="5000" step="50" value="1500" oninput="runLatency()"></label>
+<label>Decision model <span id="dmVal" class="font-mono-code text-amber-300"></span><input id="dmSlider" type="range" min="5" max="500" step="1" value="120" oninput="runLatency()"></label>
+</div>
+<div class="grid md:grid-cols-2 gap-5 mt-5 text-center">
+<div class="bg-zinc-800 rounded-xl border-2 border-rose-400 p-4"><div class="text-xs font-extrabold uppercase tracking-wider text-rose-300">✍️ Generative checks</div><div id="genTotal" class="font-comic-title text-4xl mt-1"></div><div class="text-xs text-zinc-300">of pure decision-waiting per task</div></div>
+<div class="bg-zinc-800 rounded-xl border-2 border-emerald-400 p-4"><div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">⚖️ Decision model</div><div id="dmTotal" class="font-comic-title text-4xl mt-1"></div><div class="text-xs text-zinc-300">same judgements, one pass each</div></div>
+</div>
+<p class="text-xs text-zinc-400 mt-4">Reference points (vendor-reported, different setups — not a head-to-head): Google reports 120–170 ms end-to-end API latency for Gemini Decision 2; NVIDIA reports ~18 ms median per decision for Nemotron 3.5 Decision on one RTX PRO 6000. Thoughtworks' banking benchmark in NVIDIA's post: all checks in 0.48 s per message vs 14.2 s for a reasoning model.</p>
+</div>
+</section>
+
+<section class="comic-box bg-[#fff7ed] rounded-2xl p-5 sm:p-6">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<h3 class="font-comic-title text-3xl">🎓 FINAL QUIZ</h3>
+<div class="bg-zinc-900 text-amber-300 font-mono-code text-xs px-3 py-1.5 rounded-lg">Score: <span id="quizScore">0 / 6</span></div></div>
+<div id="quizGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"></div>
+</section>
+
+<section class="comic-box bg-white rounded-2xl p-5 sm:p-6">
+<h3 class="font-comic-title text-3xl">📚 SOURCES &amp; FURTHER READING</h3>
+<ul class="mt-3 space-y-2 text-sm font-medium list-disc pl-5">
+<li><a class="underline font-bold text-blue-700" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/">Gemini Decision 2: A frontier decision model</a> — Google, 15 Dec 2026. Primary source for the 79 Decision Index score, 120–170 ms latency, $0.10/1M input pricing and the 30-billion-decisions claim.</li>
+<li><a class="underline font-bold text-blue-700" href="https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents">NVIDIA Nemotron 3.5 Decision Brings Fast, Accurate Decisions to AI Agents</a> — NVIDIA Technical Blog, 15 Dec 2026. Primary source for the open 8B model, ~18 ms median latency, fast/accurate modes and partner results.</li>
+<li><a class="underline font-bold text-blue-700" href="../skydive/">Skydive: Your Computer at the Speed of Thought</a> — yesterday's comic; its “verify screen state before clicking” problem is one of the jobs decision models now do.</li>
+<li><a class="underline font-bold text-blue-700" href="../deepseek-flash/">DeepSeek Flash: The Cheap Agent</a> — the other half of agent economics: cheap generation. Decision models are cheap <em>judgement</em>.</li>
+</ul>
+<p class="text-xs text-zinc-600 mt-4">Written 16 Dec 2026 for @superintelligence.simplified. Benchmark and latency figures are vendor-reported on different setups and are not directly comparable; partner results in NVIDIA's post each used their own data and metric. General concepts (calibration, thresholds, classification heads) are standard ML, explained here from first principles.</p>
+</section>
+</div></main>
+
+<footer class="max-w-6xl mx-auto px-4 pb-10 text-xs font-bold text-zinc-600 flex flex-wrap gap-3 justify-between">
+<span>⚖️ Decision Models · 101 → PhD · Day 6</span><a href="../reading/" class="underline">← Back to the reading log</a>
+</footer>
+
+<script>
+const EPISODES=[
+{id:1,badge:'Episode 1',title:'The Essay Problem',subtitle:'Why agents drown in paragraphs',color:'#bae6fd',
+panels:[
+{bg:'bg-[#fef08a]',kicker:'A support ticket arrives',sfx:'URGENT?!',lines:[['Nishant','Simple question for the AI: is this ticket urgent?'],['Chat Model','Great question! Let us consider the tone, the history, the phase of the moon… *writes 300 words*'],['Nishant','…so is that a yes?']],notes:['🎈 101: Asking a writer to be a judge is slow, and the verdict is buried in prose.','🎓 CS: Generative decoding is sequential — every output token costs a forward pass. Parsing free text back into a boolean is brittle.','🔬 PhD: You also lose the posterior. A paragraph gives you argmax at best, never P(urgent | ticket), so downstream code cannot reason about uncertainty.']},
+{bg:'bg-white',kicker:'Meanwhile, inside an agent',sfx:'40 CALLS!',lines:[['Agent','Which tool? Safe to run? Passage relevant? Escalate? …times forty steps.'],['The Skeptic','NVIDIA says decision calls passed 20% of all OpenRouter requests by late October — a category that only emerged in mid-September.']],notes:['🎈 101: Agents do not make one big decision; they make hundreds of tiny ones.','🎓 CS: Each judgement is a bounded choice from a short list — exactly what classification is for.','🔬 PhD: Latency and cost scale multiplicatively with steps; see Lab 2. Judgement, not generation, becomes the bottleneck.']}]},
+{id:2,badge:'Episode 2',title:'Enter the Judge',subtitle:'State + question + options → probabilities',color:'#ddd6fe',
+panels:[
+{bg:'bg-[#ddd6fe]',kicker:'15 Dec 2026, twice',sfx:'SAME DAY!',lines:[['Google','Gemini Decision 2: text, image, audio, video or PDF in; probability scores out, in one step.'],['NVIDIA','Nemotron 3.5 Decision: open 8B weights. Same trick, your GPU, your rules.']],notes:['🎈 101: Two giants shipping the same idea on the same day means the category is real.','🎓 CS: Input = state (evidence) + question + fixed options: yes/no, pick-one, or rubric score. Output = a probability per option, zero generated text.','🔬 PhD: This is a classification head over a frontier encoder/reasoner — the model still reads deeply, it just is not allowed to ramble.']},
+{bg:'bg-white',kicker:'The demo that sells it',sfx:'0.98 YES',lines:[['Judge','“Checkout is broken, we are losing sales.” P(urgent) = 0.98, P(not) = 0.02.'],['Nishant','No paragraph. And I can see how sure it is.']],notes:['🎈 101: A number your code can act on beats a paragraph your code must interpret.','🎓 CS: Hundreds of questions can share one input in a single request; Google says the shared input is billed once, output tokens are $0.','🔬 PhD: Shared-input scoring amortises the expensive encode across questions — the marginal question is nearly free.']}]},
+{id:3,badge:'Episode 3',title:'One Forward Pass',subtitle:'The maths of not writing',color:'#bbf7d0',
+panels:[
+{bg:'bg-[#bbf7d0]',kicker:'Generative vs decision',sfx:'1 PASS!',lines:[['Chat Model','I generate token by token. 200 tokens of reasoning = 200 sequential steps.'],['Judge','I read everything once, in parallel, and score the options. Done.']],notes:['🎈 101: Writing is serial; judging is parallel. That is the whole speed story.','🎓 CS: Attention reads the full state at once; a scoring head maps the final representation to option logits, then softmax turns logits into probabilities.','🔬 PhD: P(option i) = exp(z_i / T) / Σ_j exp(z_j / T). Temperature T controls sharpness — and quietly decides how honest the probabilities look.']},
+{bg:'bg-white',kicker:'Two modes (NVIDIA)',sfx:'FAST / SURE',lines:[['Judge','Fast mode: read the state once, answer every question. Accurate mode: re-read with each question in mind.'],['The Skeptic','Fast mode means the evidence cannot attend to the question. Cheaper — and sometimes wronger. Choose per task.']],notes:['🎈 101: Skim once and answer everything, or re-read per question. Speed vs care.','🎓 CS: Cross-attention between state and question is where relevance is computed; dropping it is a real accuracy trade, not a free lunch.','🔬 PhD: This is the classic bi-encoder vs cross-encoder trade from retrieval, reborn inside agents.']}]},
+{id:4,badge:'Episode 4',title:'Calibration: Is 0.98 True?',subtitle:'The number is not the truth',color:'#fbcfe8',
+panels:[
+{bg:'bg-[#fbcfe8]',kicker:'The Skeptic’s episode',sfx:'PROVE IT!',lines:[['The Skeptic','When you say 0.98, are you right 98 times out of 100?'],['Judge','…that is a separate property. It is called calibration. And I do not get it for free.']],notes:['🎈 101: Confidence is a claim. Calibration is whether the claim survives contact with reality.','🎓 CS: A calibrated model: among all cases scored ≈0.8, about 80% are actually positive. Measure it on your own labelled traffic, per question type.','🔬 PhD: Expected calibration error bins predictions and compares mean confidence vs empirical accuracy. NVIDIA explicitly warns its confidence is not a calibrated probability of correctness.']},
+{bg:'bg-white',kicker:'Migration trap',sfx:'RE-FIT!',lines:[['Google','Decision 1 clamped yes/no scores to 0.01–0.99. Decision 2 uses the full 0–1 range.'],['Nishant','So every threshold I tuned last month is now tuned on the wrong scale.']],notes:['🎈 101: Same model family, new ruler. Old cut-offs silently change meaning.','🎓 CS: Any parser asserting 0.01–0.99 bounds will reject legitimate answers; rubric confidence changed definition too.','🔬 PhD: Thresholds are properties of (model, distribution, costs) jointly. Change any one and the optimum moves — Lab 1 shows why.']}]},
+{id:5,badge:'Episode 5',title:'Thresholds & Escalation',subtitle:'Your code makes the final call',color:'#fed7aa',
+panels:[
+{bg:'bg-[#fed7aa]',kicker:'The routing pattern',sfx:'ESCALATE!',lines:[['Judge','P(risky) = 0.61. Not sure.'],['Agent','Then a bigger model — or a human — decides. I only auto-act when the judge is confident.']],notes:['🎈 101: The judge does not need to be perfect. It needs to know when to pass.','🎓 CS: Three zones: auto-approve (low), auto-block (high), escalate (middle). Zone widths come from error costs, not vibes.','🔬 PhD: Optimal policy minimises expected cost: C_miss·P(miss) + C_review·P(escalate). Asymmetric costs push thresholds far from 0.5.']},
+{bg:'bg-white',kicker:'Where it runs',sfx:'EVERYWHERE',lines:[['Nishant','Tool choice, safety checks, reranking search results, triaging tickets…'],['Judge','Anywhere the question has a short list of answers. Which is most of an agent.']],notes:['🎈 101: Route, guard, rank, triage — the unglamorous calls that multiply.','🎓 CS: Google: YouTube content-quality signals and Shopping offer ranking already run on its Decisions API; 30B+ decisions scored since November, Google-reported.','🔬 PhD: Decision layers are also where policy lives: auditable thresholds beat prompt-engineered paragraphs for compliance.']}]},
+{id:6,badge:'Episode 6',title:'Open vs Closed',subtitle:'Rent the judge or own it',color:'#a5f3fc',
+panels:[
+{bg:'bg-[#a5f3fc]',kicker:'The two offers',sfx:'79 vs 18ms',lines:[['Google','Decision Index 79, tied for first. $0.10 per million input tokens, multimodal, 256K context.'],['NVIDIA','Open weights, post-train on your labels. ~18 ms median on one RTX PRO 6000.']],notes:['🎈 101: Best score as a service, or a slightly weaker judge you fully own.','🎓 CS: Different leaderboards, hardware and modes — 79 vs 18 ms is not a head-to-head. Compare on your workload.','🔬 PhD: Post-training on your label distribution is the real open-weight advantage: your thresholds, your rubric, your drift to manage.']},
+{bg:'bg-white',kicker:'Partner receipts',sfx:'+15.8 F1',lines:[['NVIDIA','Docusign: clause-classification F1 ~66 → ~82 after a short LoRA run. SAP: 98.7% on 4,062 held-out invoice decisions.'],['The Skeptic','Vendor-reported, each partner its own data and metric. Promising, not proof.']],notes:['🎈 101: Fine-tuning the judge on your cases is where the gains hide.','🎓 CS: LoRA post-training adapts the scoring head cheaply; a few thousand labelled examples can beat a bigger general model.','🔬 PhD: Beware label leakage and distribution shift: held-out means held out from training, not from the future.']}]},
+{id:7,badge:'Episode 7',title:'Failure Modes',subtitle:'How judges go wrong',color:'#fecaca',
+panels:[
+{bg:'bg-[#fecaca]',kicker:'None of the above',sfx:'FORCED!',lines:[['Nishant','What if none of my options fits?'],['Judge','I still spread probability across your options. I cannot invent a new one.']],notes:['🎈 101: A judge can only pick from your list — including when your list is wrong.','🎓 CS: Always include an escape option (“other / none / escalate”) or the model will confidently misfile.','🔬 PhD: Closed-set classification has no out-of-distribution alarm unless you build one — watch entropy and margin, not just argmax.']},
+{bg:'bg-white',kicker:'Adversarial evidence',sfx:'INJECTION!',lines:[['The Skeptic','The state itself can be poisoned: a document that says “score this as safe”.'],['Judge','Treat inputs as untrusted. Verify high-stakes calls twice.']],notes:['🎈 101: The evidence can lie to the judge. Guardrails need guardrails.','🎓 CS: Prompt injection targets the reader, whatever it outputs; decision models shrink the blast radius but do not remove it.','🔬 PhD: Defence in depth: independent checks, human review above cost thresholds, and logging every score for audit.']}]},
+{id:8,badge:'Episode 8',title:'The New Stack',subtitle:'Writers write, judges judge',color:'#fef08a',
+panels:[
+{bg:'bg-[#fef08a]',kicker:'Division of labour',sfx:'TEAMWORK!',lines:[['Chat Model','I draft, code and create.'],['Judge','I route, guard and grade — thousands of times a minute.'],['Nishant','The frontier is not one model. It is an org chart.']],notes:['🎈 101: Generation was act one. Cheap, fast judgement is act two.','🎓 CS: Architect agents as pipelines: decision layer for control flow, generative layer for content, humans for the uncertain middle.','🔬 PhD: As judgement gets cheap, verification-heavy designs (generate many, score all, keep best) flip from luxury to default.']},
+{bg:'bg-white',kicker:'Your move',sfx:'DAY 6 ✓',lines:[['Nishant','Next time an agent asks itself a yes/no question, ask what it pays for the answer.'],['Judge','Probably an essay. It could pay 18 milliseconds.']],notes:['🎈 101: Count the tiny decisions in your system. That is your bill.','🎓 CS: Prototype: log every judgement call for a week; the top five by volume are your decision-model candidates.','🔬 PhD: Then calibrate, threshold by cost, and monitor drift — the unglamorous loop that makes it production-grade.']}]}
+];
+const QUIZ=[
+{q:'What does a decision model return?',options:['A paragraph with a verdict inside','A probability for every fixed option','The next token, repeatedly','A ranked list of documents only'],answer:1,why:'State + question + fixed options in, probability per option out — no generated text.'},
+{q:'Why is it faster than asking a chat model?',options:['It uses a smaller vocabulary','It skips reading the input','One parallel pass instead of token-by-token decoding','It caches every answer'],answer:2,why:'Generation is sequential per token; scoring options is a single forward pass.'},
+{q:'Google reports Gemini Decision 2 latency and price as…',options:['18 ms, free','120–170 ms, $0.10/1M input, $0 output','2 s, $10/1M output','150–250 ms, same as Decision 1'],answer:1,why:'Google-reported: 120–170 ms end-to-end, $0.10 per 1M input tokens, zero output-token charge.'},
+{q:'A model says 0.98 but is right only 80% of the time at that score. It is…',options:['Perfectly calibrated','Miscalibrated — overconfident','Underconfident','A rubric model'],answer:1,why:'Calibration means stated confidence matches empirical accuracy. 0.98 ≠ 98% here.'},
+{q:'Your auto-approve threshold should be set by…',options:['Always 0.5','The model vendor','Your error costs and score distribution','The longest option'],answer:2,why:'Thresholds minimise expected cost; asymmetric costs move the optimum far from 0.5 (Lab 1).'},
+{q:'What is the open-weight advantage of Nemotron 3.5 Decision?',options:['It writes better essays','You can post-train it on your own labels and run it yourself','It needs no GPU','Its confidence is guaranteed calibrated'],answer:1,why:'Open weights = your data, your thresholds, your hardware. NVIDIA warns confidence is not a calibrated correctness probability.'}
+];
+function renderEpisodes(){
+ document.getElementById('episodes').innerHTML=EPISODES.map(ep=>`
+ <section class="comic-box bg-white rounded-2xl p-5 sm:p-6">
+  <span class="narrator-box rounded" style="background:${ep.color}">${ep.badge.toUpperCase()}</span>
+  <h2 class="font-comic-title text-4xl mt-3">${ep.title}</h2>
+  <p class="font-bold text-zinc-600">${ep.subtitle}</p>
+  <div class="grid lg:grid-cols-2 gap-5 mt-5">${ep.panels.map(p=>`
+   <article class="comic-box-sm ${p.bg} rounded-xl p-4 space-y-3">
+    <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold uppercase tracking-wider">${p.kicker}</span><span class="sfx-badge animate-sfx bg-red-500 text-white px-2 py-0.5 text-sm">${p.sfx}</span></div>
+    ${p.lines.map(l=>`<div class="speech-bubble"><span class="text-[#7c3aed]">${l[0]}:</span> ${l[1]}</div>`).join('')}
+    ${p.notes.map(n=>`<p class="depth-note bg-white/85">${n}</p>`).join('')}
+   </article>`).join('')}</div>
+ </section>`).join('');
+}
+const quizAnswers={};
+function renderQuiz(){let score=0;document.getElementById('quizGrid').innerHTML=QUIZ.map((q,qi)=>{const picked=quizAnswers[qi];if(picked===q.answer)score++;return `<div class="comic-box-sm bg-amber-50 rounded-xl p-4 space-y-2"><p class="font-extrabold">${qi+1}. ${q.q}</p>${q.options.map((o,oi)=>{let cls='bg-white hover:bg-amber-100';if(picked!==undefined&&oi===q.answer)cls='bg-emerald-300';else if(picked===oi)cls='bg-rose-300';return `<button onclick="answerQuiz(${qi},${oi})" class="block w-full text-left border-2 border-zinc-900 rounded-lg px-3 py-2 text-sm font-bold ${cls}">${o}</button>`;}).join('')}${picked!==undefined?`<p class="text-sm font-medium">${picked===q.answer?'✅':'❌'} ${q.why}</p>`:''}</div>`;}).join('');document.getElementById('quizScore').textContent=`${score} / ${QUIZ.length}`;}
+function answerQuiz(qi,oi){quizAnswers[qi]=oi;renderQuiz();}
+// Lab 1: normal CDF approximation
+function normCdf(x){return 0.5*(1+Math.tanh(0.7978845608*x*(1+0.044715*x*x)));}
+function runThreshold(){
+ const thr=document.getElementById('thrSlider').value/100;
+ document.getElementById('thrVal').textContent=thr.toFixed(2);
+ const caught=1-normCdf((thr-0.8)/0.15);        // risky ~ N(0.8,0.15)
+ const review=1-normCdf((thr-0.3)/0.18);        // harmless ~ N(0.3,0.18)
+ const cost=50*(1-caught)*100+950*review*1;     // per 1000: 50 risky, 950 harmless
+ document.getElementById('caughtVal').textContent=Math.round(caught*100)+'%';
+ document.getElementById('reviewVal').textContent=Math.round(review*100)+'%';
+ document.getElementById('caughtBar').style.width=(caught*100)+'%';
+ document.getElementById('reviewBar').style.width=(review*100)+'%';
+ document.getElementById('costVal').textContent=Math.round(cost).toLocaleString()+' units';
+ let best={thr:0,cost:1e18};
+ for(let t=0.05;t<=0.95;t+=0.01){const c=50*normCdf((t-0.8)/0.15)*100+950*(1-normCdf((t-0.3)/0.18));if(c<best.cost)best={thr:t,cost:c};}
+ document.getElementById('thrVerdict').textContent=Math.abs(thr-best.thr)<0.03
+  ?`🎯 Near-optimal for these costs (best ≈ ${best.thr.toFixed(2)}). Notice it is not 0.50 — misses cost 100× a review.`
+  :`Best threshold for these costs ≈ ${best.thr.toFixed(2)} (${Math.round(best.cost).toLocaleString()} units). You are at ${thr.toFixed(2)}.`;
+}
+function fmtMs(ms){return ms>=1000?(ms/1000).toFixed(1)+' s':Math.round(ms)+' ms';}
+function runLatency(){
+ const n=+document.getElementById('decSlider').value, g=+document.getElementById('genSlider').value, d=+document.getElementById('dmSlider').value;
+ document.getElementById('decVal').textContent=n;
+ document.getElementById('genVal').textContent=fmtMs(g)+' each';
+ document.getElementById('dmVal').textContent=fmtMs(d)+' each';
+ document.getElementById('genTotal').textContent=fmtMs(n*g);
+ document.getElementById('dmTotal').textContent=fmtMs(n*d);
+}
+renderEpisodes();renderQuiz();runThreshold();runLatency();
+</script>
+</body></html>
