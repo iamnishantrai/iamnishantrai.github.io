@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Gemini Live Duplex: The AI That Listens While It Talks — A Comic by Nishant Rai</title>
+<meta name="description" content="On 16 Dec 2026 Google released Gemini Live 1 and Gemini Live Duplex 1, its first full-duplex model that can see, listen and talk at the same time. How overlap, backchannels, session-time billing and consent work — 101 to PhD, as a comic."/>
+<link rel="canonical" href="https://iamnishantrai.github.io/gemini-live-duplex/"/>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fcf8f0;color:#18181b;background-image:radial-gradient(#e2dac8 1.25px,transparent 1.25px);background-size:22px 22px;line-height:1.55}
+a{color:#6d28d9}header{position:sticky;top:0;z-index:9;background:#18181b;color:#fff;border-bottom:4px solid #0891b2}
+.hwrap{max-width:1100px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.logo{font-weight:900;letter-spacing:.04em}.logo span{background:#0891b2;padding:2px 8px;border-radius:6px;border:2px solid #fff}
+nav a{color:#fff;text-decoration:none;font-size:.82rem;font-weight:700;background:#27272a;border:1px solid #52525b;padding:6px 10px;border-radius:8px;margin-left:6px}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px}
+.box{border:3.5px solid #18181b;box-shadow:6px 6px 0 #18181b;border-radius:18px;padding:26px;margin:26px 0;background:#fff}
+.cover{background:linear-gradient(135deg,#cffafe,#ddd6fe 55%,#ffd166)}
+.kicker{display:inline-block;background:#18181b;color:#fcd34d;font-size:.78rem;font-weight:800;padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:.98;margin:16px 0;text-transform:uppercase;letter-spacing:.01em}
+h2{font-size:clamp(1.6rem,4vw,2.3rem);margin:.2em 0 .4em;line-height:1.1}h3{margin:.4em 0}
+.lede{font-size:1.15rem;font-weight:700}.card{background:rgba(255,255,255,.92);border:2px solid #18181b;border-radius:12px;padding:14px;box-shadow:4px 4px 0 #18181b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:18px}
+.pill{display:inline-block;background:#fff;border:2px solid #18181b;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem;margin:3px}
+.ep{border:3px solid #18181b;border-radius:16px;padding:22px;margin:20px 0;background:#fff;box-shadow:5px 5px 0 #18181b}
+.tag{display:inline-block;font-weight:800;font-size:.75rem;padding:4px 10px;border:2px solid #18181b;border-radius:999px;transform:rotate(-1.5deg)}
+.bubble{background:#ecfeff;border:3px solid #18181b;border-radius:16px;padding:12px 15px;font-weight:700;margin:12px 0}
+.depth{border:2.5px solid #18181b;border-radius:12px;padding:12px 15px;margin:12px 0;font-size:.95rem}
+.d101{background:#fef9c3}.dcs{background:#e0f2fe}.dphd{background:#ede9fe}
+.formula{font-family:ui-monospace,Menlo,monospace;background:#18181b;color:#fde68a;border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:nowrap;font-size:.88rem}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{border:2px solid #18181b;padding:8px 10px;text-align:left}th{background:#cffafe}
+input[type=range]{width:100%;accent-color:#0891b2}label{font-weight:700;font-size:.9rem}
+.btn{border:3px solid #18181b;box-shadow:4px 4px 0 #18181b;background:#0891b2;color:#fff;font-weight:800;padding:10px 16px;border-radius:10px;cursor:pointer;margin:4px}
+.btn.alt{background:#f59e0b;color:#18181b}.btn:hover{transform:translate(-1px,-1px)}
+.big{font-size:1.7rem;font-weight:900}.muted{color:#52525b;font-size:.9rem}
+.timeline{font-family:ui-monospace,monospace;background:#18181b;color:#a5f3fc;border-radius:12px;padding:14px;min-height:120px;white-space:pre-wrap;font-size:.9rem}
+.q{margin:16px 0}.q button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:2.5px solid #18181b;border-radius:10px;background:#fff;font-weight:600;cursor:pointer}
+.q button.right{background:#bbf7d0}.q button.wrong{background:#fecaca}
+footer{max-width:1100px;margin:auto;padding:0 16px 40px;color:#52525b;font-size:.9rem}
+mark{background:#fde68a;padding:0 3px}
+</style></head><body>
+<header><div class="hwrap"><div class="logo"><span>🎙️</span> GEMINI LIVE DUPLEX · 101 → PhD</div>
+<nav><a href="#episodes">📚 Episodes</a><a href="#labs">🧪 Labs</a><a href="#quiz">🎓 Quiz</a><a href="../reading/">📖 Reading</a><a href="../">🏠 Nishant Rai</a></nav></div></header>
+<main>
+<section class="box cover">
+<span class="kicker">📰 THE NEWS · 16 DEC 2026 · GOOGLE DEEPMIND</span>
+<h1>The AI that listens while it talks!</h1>
+<p class="lede">Google's <em>Gemini Live Duplex 1</em> can see, listen, and speak <mark>at the same time</mark> — while its sibling <em>Gemini Live 1</em> takes over production voice agents in 70+ languages.</p>
+<div class="card"><p>Every voice assistant until now was a walkie-talkie: you talk, it waits, it talks, you wait. Duplex 1 removes the turn bell. Say “uh-huh” and it keeps going; say “wait, that's wrong” and it yields mid-sentence; show it your screen and it keeps watching while it speaks. This comic explains how that works, what it costs (the meter runs through silence), what the 88.4% benchmark does and doesn't prove, and why an always-listening model is a consent problem. Vendor numbers are labelled Google-reported throughout.</p></div>
+<p><span class="pill">🎈 101 intuition</span><span class="pill">🎓 CS depth</span><span class="pill">🔬 PhD formulas</span><span class="pill">🧪 2 interactive labs</span><span class="pill">🎓 Final quiz</span></p>
+<div class="grid">
+<div class="card"><div class="big">🎙️👀 DUPLEX 1</div><p>Sees + listens + talks at once. English-optimized, v1beta, developer-only.</p></div>
+<div class="card"><div class="big">🌍 LIVE 1</div><p>Production voice agents, 70+ languages, 2,000+ voices, now in the Gemini app.</p></div>
+<div class="card"><div class="big">💸 $0.09/min</div><p>Duplex session time, billed per second — silence included. +$0.015/min for video.</p></div>
+<div class="card"><div class="big">🧐 88.4%</div><p>Full-Duplex-Bench v1.5 average, Google-reported. Replication pending.</p></div>
+</div></section>
+
+<div id="episodes"><section class="ep"><span class="tag" style="background:#fde68a">EP 1 · THE WALKIE-TALKIE PROBLEM</span>
+<h2>Every voice assistant you have used is a walkie-talkie in a trench coat</h2><p>Classic voice AI works in <strong>turns</strong>: you speak, silence detection decides you are done, the model thinks, the model speaks, repeat. Google's own docs call this out plainly — turn-based agents are walkie-talkies. Great for bookings and support scripts. Terrible for brainstorming, debate, or coaching, where humans constantly overlap: <em>“uh-huh… wait, no, the other wire—”</em></p>
+ <div class="bubble">🎙️ You: “So the plan is—” &nbsp; 🤖 Old AI: <em>(still talking, cannot hear you)</em> “…and furthermore, step seven…”</div>
+ <p>On <strong>16 Dec 2026</strong> Google shipped two models that split this problem in two. <strong>Gemini Live 1</strong> is the production turn-based engine, upgraded. <strong>Gemini Live Duplex 1</strong> is Google's first <mark>full-duplex</mark> model: it can <strong>see, listen, and talk at the same time</strong> — no waiting for silence, no rigid floor.</p>
+<div class="depth d101">🎈 <strong>101:</strong> 101: A phone call, not a walkie-talkie. Both people can make sounds at once, and meaning lives in the overlap.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> CS: Half-duplex = one direction at a time (turns). Full-duplex = simultaneous bidirectional streams on one timeline.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> PhD: The model must jointly model P(own speech, user speech, video | history) at every instant — including deciding, continuously, whether to speak at all.</div></section><section class="ep"><span class="tag" style="background:#a5f3fc">EP 2 · ONE TIMELINE, THREE STREAMS</span>
+<h2>How Duplex actually runs: 200 ms ears, 1 FPS eyes, 24 kHz mouth</h2><p>Per Google's developer docs, Duplex 1 reads a continuous stream of <strong>200 ms audio frames</strong> and <strong>1 frame-per-second camera/screen video</strong> while generating continuous <strong>24 kHz spoken audio</strong> — all on the same timeline. It keeps watching <em>while it speaks</em>, so if you sketch, point, or change the screen mid-sentence, it can react mid-sentence.</p>
+ <p>Behind the voice, a <strong>background reasoning model</strong> runs in parallel: tool calls and Google Search happen without dead air, and results get woven into the conversation when ready. The model card adds the fine print: 64K-token context in, 64K out, primarily based on Gemini 3 Pro with Gemini 4 Hydrogen capabilities, knowledge cutoff January 2025.</p>
+ <div class="formula">stream(t) = [ your voice · 1 FPS video · its own voice ] — one clock, no turns</div>
+<div class="depth d101">🎈 <strong>101:</strong> 101: Three conveyor belts, one clock. Nothing waits for a turn bell.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> CS: Streaming inference over interleaved audio/video tokens; async tool execution decoupled from the speech loop.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> PhD: Latency budget is dominated by frame cadence (200 ms audio chunks, 1 s video) — fast enough for overlap cues, too slow for lip-reading or rapid-motion tracking, which Google lists as a limitation.</div></section><section class="ep"><span class="tag" style="background:#bbf7d0">EP 3 · THE FIVE OVERLAP MOVES</span>
+<h2>Backchannel, barge-in, interject, ignore, watch</h2><p>Full-duplex is not just “interruptible.” Google documents five distinct behaviors, and the differences are the whole product:</p>
+ <ul>
+ <li><strong>Backchannel tolerance:</strong> you say “yeah, uh-huh” while it explains — it keeps talking instead of aborting.</li>
+ <li><strong>Smooth barge-in:</strong> you jump in with a real correction — it yields mid-sentence and adapts.</li>
+ <li><strong>Proactive interjection:</strong> it can chime in to flag a mistake or push back in a debate, without waiting for a long pause.</li>
+ <li><strong>Background restraint:</strong> side conversations and ambient chatter are less likely to trigger false responses.</li>
+ <li><strong>Continuous vision:</strong> camera/screen frames keep flowing at 1 FPS during its own speech.</li>
+ </ul>
+ <p>Notice the tension: moves 1 and 2 are opposites. The same acoustic event — your voice overlapping its voice — must sometimes mean <em>keep going</em> and sometimes <em>stop now</em>. Telling them apart, in 200 ms slices, is the research problem.</p>
+<div class="depth d101">🎈 <strong>101:</strong> 101: A good conversationalist knows “mm-hmm” means continue and “wait—” means stop.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> CS: Overlap classification: backchannel vs barge-in vs background speech, decided online with no lookahead.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> PhD: This is a sequential decision under uncertainty — every frame, speak / yield / cue, with asymmetric costs for talking over a correction vs stalling on every cough.</div></section><section class="ep"><span class="tag" style="background:#ddd6fe">EP 4 · TWO MODELS, TWO JOBS</span>
+<h2>Live 1 is the workhorse. Duplex 1 is the experiment.</h2><table><tr><th></th><th>Gemini Live 1</th><th>Gemini Live Duplex 1</th></tr>
+ <tr><td><strong>Status</strong></td><td>General availability / stable, production</td><td>Experimental, <code>v1beta</code> only, best-effort SLOs</td></tr>
+ <tr><td><strong>Where</strong></td><td>Gemini app (mobile Live), AI Studio, API</td><td>AI Studio + Live Interactions API only — not in the app</td></tr>
+ <tr><td><strong>Languages</strong></td><td>70+ languages</td><td>Primarily optimized for English; others may vary</td></tr>
+ <tr><td><strong>Voices</strong></td><td>2,000+ preset voices</td><td>Preset voices (announcement says 2,000+; docs don't list a count), no voice replication</td></tr>
+ <tr><td><strong>API</strong></td><td>Live Interactions + BidiGenerateContent</td><td>Live Interactions only (WebRTC/WebSocket)</td></tr>
+ <tr><td><strong>Context</strong></td><td>128K in / 64K out</td><td>64K in / 64K out</td></tr>
+ <tr><td><strong>Billing</strong></td><td>Per token</td><td>Per second of session + thinking tokens</td></tr></table>
+ <p>Google's guidance is unusually direct: use Duplex when overlapping dialogue and live vision <em>are</em> the experience; use Live 1 for strict multi-step tool determinism, scripted telephony, 70+ languages, or third-party media SDKs. Duplex does not support 8 kHz/SIP telephony, partner plugins, or Vertex AI today.</p>
+<div class="depth d101">🎈 <strong>101:</strong> 101: One model for the call center, one for the brainstorm. Don't swap them.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> CS: GA vs v1beta is a contract difference: SLOs, concurrency, and API surface all differ.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> PhD: Concurrency caps tell the serving story — Duplex: 1 free / 10 / 25 / 50 paid concurrent sessions. Full-duplex streams are expensive to serve; capacity is rationed.</div></section><section class="ep"><span class="tag" style="background:#fecaca">EP 5 · THE METER RUNS THROUGH SILENCE</span>
+<h2>Duplex bills wall-clock time. Silence is not free.</h2><p>Here is the catch that will bite budgets. Duplex 1 bills on <strong>two meters</strong>: session time plus thinking tokens. Session time is <strong>$0.09 per minute</strong> for audio, <strong>$0.105 per minute</strong> with 1 FPS video, billed <strong>per second from connect to disconnect — including silence</strong>. Thinking tokens bill separately: $1.50 per 1M input, $7.50 per 1M output, with a <strong>95% implicit-caching discount</strong> on cached thinking input ($0.075/1M). Google's own example: a 10-minute audio call costs $0.90 in session time, plus thinking.</p>
+ <p>A $0.02/min standby rate is <em>coming soon</em> — it is not live. Until then, an open-but-quiet session bills at full rate (idle sessions auto-terminate after 60 seconds). Live 1, by contrast, bills per token: roughly $0.005/min audio in, $0.018/min audio out. Try Lab 1 below to feel the difference.</p>
+ <div class="formula">Duplex cost ≈ $0.09 × connected minutes + thinking tokens &nbsp;·&nbsp; silence included</div>
+<div class="depth d101">🎈 <strong>101:</strong> 101: You're renting the room by the minute, not paying per word.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> CS: Session-time billing matches the serving reality: the model computes continuously, even when nobody talks.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> PhD: Per-second metering with a 15-second WebRTC minimum and usage events every ~15 s — cost control becomes a client-side lifecycle problem: complete sessions promptly.</div></section><section class="ep"><span class="tag" style="background:#fde68a">EP 6 · BENCHMARKS, WITH A SKEPTIC</span>
+<h2>88.4% on Full-Duplex-Bench — Google-reported, not yet replicated</h2><p>Google reports Duplex 1 debuts <strong>#1 on the Artificial Analysis Speech-to-Speech Index</strong> with Live 1 at #3, and leads <strong>Full-Duplex-Bench v1.5 at 88.4%</strong> average across user interruption, listening cues, background speech, and side conversations. Live 1 reportedly lifts Tau-Bench 3.0 Voice task completion to 88.0% from 79.2%. Google also introduced <strong>LiveAV-Bench</strong>, its own benchmark for real-time audio-visual conversation.</p>
+ <div class="bubble">🧐 Skeptic: “Launch-day numbers, vendor-chosen slices, one brand-new benchmark defined by the vendor. Interesting — now show me your call logs.”</div>
+ <p>That skepticism is healthy, not cynical. Full-Duplex-Bench at least tests the exact claimed skill (overlap handling), which makes it the number to replicate first. LiveAV-Bench fills a real gap — most duplex benchmarks ignore video — but a Google-defined test topped by a Google model needs independent runs before it settles anything. All figures here are labelled <mark>Google-reported</mark>.</p>
+<div class="depth d101">🎈 <strong>101:</strong> 101: Top of the class, per the report card the school printed. Verify independently.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> CS: Benchmark validity = does the test measure overlap behavior, or just answer quality with overlap theatre?</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> PhD: Watch for distribution shift: English-optimized duplex scores say little about overlap norms in other languages and cultures, where backchannel timing differs.</div></section><section class="ep"><span class="tag" style="background:#a5f3fc">EP 7 · ALWAYS LISTENING IS A SAFETY SURFACE</span>
+<h2>Consent, bystanders, watermarks, and no memory</h2><p>A model that listens continuously can capture <strong>bystanders</strong> — people near the mic or camera who never agreed to anything. Google's docs say it plainly: <strong>don't use Duplex in always-on applications</strong>; tell end users when audio/video is captured and get any consent the law requires. Generated audio carries an imperceptible <strong>SynthID watermark</strong> so AI speech stays detectable.</p>
+ <p>Other guardrails are structural: <code>store: false</code> is required, so there is <strong>no cross-session persistence</strong>; mid-session text turns and files aren't accepted; backchannel/interruption steering via system instruction is soft, not a strict gate — there is no true listen-only OFF switch yet. And the model card's standard warnings apply: hallucinations, occasional slowness or timeouts.</p>
+<div class="depth d101">🎈 <strong>101:</strong> 101: A great listener in the room is also a microphone in the room. Ask first.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> CS: Privacy is an API-shape problem: store:false, 60 s idle timeout, watermarked output.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> PhD: Proactive interjection + continuous capture = a new consent model. The unit of consent is no longer the user; it's everyone in earshot.</div></section><section class="ep"><span class="tag" style="background:#bbf7d0">EP 8 · WHERE THIS GOES</span>
+<h2>The interface after the turn</h2><p>For forty years, talking to computers meant taking turns — prompts, replies, push-to-talk. Duplex 1 is a bet that the next interface is <strong>shared-floor conversation</strong>: think out loud, get interrupted helpfully, show instead of describe, steer mid-sentence. The near-term shape is clear from the constraints: English-first, developer-only, capacity-capped, priced by the connected minute. That is a collaborator for brainstorming, live critique, screen co-working, and hands-free coaching — not a call-center replacement.</p>
+ <p>The open questions are the interesting ones. Does overlap quality survive other languages? Does the price fall when standby billing and scale arrive? Do users actually <em>like</em> being interrupted by a machine that is right? Google has shipped the mechanism. The manners are still being negotiated — by all of us, out loud, at the same time.</p>
+ <div class="bubble">🎙️ “Wait—” 🤖 “—you're right, that wire is live. Step back.” &nbsp;<em>That</em> is the whole pitch.</div>
+<div class="depth d101">🎈 <strong>101:</strong> 101: Computers learned to talk. Now they're learning to converse.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> CS: From request/response to continuous co-presence: state, timing, and interruption as first-class API concepts.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> PhD: The research frontier moves from 'what to say' to 'when to speak' — a policy problem over conversational time, evaluated live, with humans in the loop.</div></section></div>
+
+<section class="box" id="labs"><span class="tag" style="background:#a5f3fc">🧪 LAB 1 · THE SESSION METER</span>
+<h2>What does an open Duplex session cost?</h2>
+<p>Duplex bills connected time, silence included. Live 1 bills tokens (approx. $0.005/min in + $0.018/min out, assuming both sides talk half the time). Drag and compare. Thinking tokens excluded for both.</p>
+<label>Connected minutes: <span id="minsV">10</span></label><input type="range" id="mins" min="1" max="120" value="10">
+<label>Silence / hold share: <span id="silV">30</span>%</label><input type="range" id="sil" min="0" max="90" value="30">
+<label><input type="checkbox" id="vid"> Video at 1 FPS (+$0.015/min Duplex)</label>
+<div class="grid">
+<div class="card"><h3>🎙️ Duplex 1 session time</h3><div class="big" id="dupCost">$0.90</div><p class="muted" id="dupNote"></p></div>
+<div class="card"><h3>🌍 Live 1 tokens (approx.)</h3><div class="big" id="liveCost">$0.08</div><p class="muted">Silence costs ~nothing here; you pay for audio tokens actually processed. Real bills vary with context re-processing and caching (95% implicit discount).</p></div>
+</div>
+<p><strong>Lesson:</strong> Duplex pricing is honest about serving cost — the model computes continuously — but it punishes idle sessions. Until the $0.02/min standby rate ships, your client code must hang up promptly.</p>
+</section>
+
+<section class="box"><span class="tag" style="background:#bbf7d0">🧪 LAB 2 · THE OVERLAP SIMULATOR</span>
+<h2>Same overlap, three meanings</h2>
+<p>The model is mid-explanation. You make a sound. What should happen? Click each scenario and watch turn-based vs full-duplex behavior.</p>
+<button class="btn" onclick="sim('back')">🗣️ “Uh-huh, got it”</button>
+<button class="btn alt" onclick="sim('barge')">✋ “Wait — that's the wrong wire!”</button>
+<button class="btn" onclick="sim('bg')">📺 TV chatter in background</button>
+<div class="timeline" id="simOut">Pick a scenario…</div>
+<p class="muted">Illustrative timing based on Google's documented behaviors (backchannel tolerance, smooth barge-in, background restraint), not a live model demo.</p>
+</section>
+
+<section class="box"><h2>101 → CS → PhD Translator</h2>
+<table><tr><th>Idea</th><th>🎈 101</th><th>🎓 CS</th><th>🔬 PhD</th></tr>
+<tr><td>Full-duplex</td><td>Phone call, not walkie-talkie</td><td>Bidirectional streams, one timeline</td><td>Joint policy over speak/yield/cue per frame</td></tr>
+<tr><td>Backchannel</td><td>“Mm-hmm” = keep going</td><td>Overlap classification</td><td>Asymmetric-cost sequential decision</td></tr>
+<tr><td>Session billing</td><td>Renting the room</td><td>Wall-clock metering, silence included</td><td>Continuous-compute serving economics</td></tr>
+<tr><td>Consent</td><td>Mic in the room — ask first</td><td>store:false, idle timeout, SynthID</td><td>Consent unit = everyone in earshot</td></tr>
+</table></section>
+
+<section class="box" id="quiz"><h2>🎓 Final Quiz</h2><p class="muted">Score: <span id="score">0 / 6</span></p><div id="quizBox"></div></section>
+
+<section class="box"><h2>📚 Sources &amp; further reading</h2>
+<ul>
+<li><a href="https://deepmind.google/models/gemini-audio/live-dialogue/">Google DeepMind — Gemini Audio live dialogue</a> — Duplex 1 / Live 1 positioning, experimental vs GA status, context sizes.</li>
+<li><a href="https://deepmind.google/models/model-cards/gemini-live-duplex-1/">Gemini Live Duplex 1 model card</a> (16 Dec 2026) — full-duplex description, English optimization, 64K context, Jan 2025 cutoff.</li>
+<li><a href="https://deepmind.google/models/model-cards/gemini-live-1/">Gemini Live 1 model card</a> (16 Dec 2026) — production model, 128K context.</li>
+<li><a href="https://aistudio.google.com/docs/live-api/duplex">Gemini API docs — Full-duplex with Duplex 1</a> — 200 ms frames, 1 FPS video, five overlap behaviors, limitations, concurrency, consent warning, SynthID.</li>
+<li><a href="https://aistudio.google.com/docs/pricing">Gemini API pricing</a> — $0.09/$0.105 per minute, per-second billing incl. silence, thinking tokens, 95% implicit caching, Live 1 token rates.</li>
+<li>Google announcement, 16 Dec 2026: “Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1” (Petrov &amp; Sainath) — #1/#3 Speech-to-Speech Index, 88.4% Full-Duplex-Bench v1.5, LiveAV-Bench. All benchmark figures Google-reported.</li>
+<li><a href="../decision-models/">Decision Models: The AI That Stopped Writing</a> — yesterday's comic; cheap judgement, now with a voice.</li>
+<li><a href="../reading/">What I read today</a> — the reading log this comic belongs to.</li>
+</ul>
+<p class="muted">Written 17 Dec 2026 for @superintelligence.simplified. Prices and limits checked against Google's docs on 17 Dec 2026 and will change; benchmarks are Google-reported and not independently replicated at writing.</p>
+</section>
+</main>
+<footer>© Nishant Rai · <a href="../reading/">Reading log</a> · <a href="../">Homepage</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+function lab1(){const m=+$('mins').value,s=+$('sil').value,v=$('vid').checked;
+$('minsV').textContent=m;$('silV').textContent=s;
+const rate=v?0.105:0.09, dup=m*rate;
+$('dupCost').textContent='$'+dup.toFixed(2);
+$('dupNote').textContent='Includes '+(m*s/100).toFixed(1)+' silent minutes billed at full rate ($'+(m*s/100*rate).toFixed(2)+' of silence). Standby $0.02/min not yet live.';
+const talk=m*(1-s/100), live=talk/2*0.005+talk/2*0.018+(v?m*0.015:0);
+$('liveCost').textContent='$'+live.toFixed(2);}
+['mins','sil','vid'].forEach(i=>$(i).addEventListener('input',lab1));lab1();
+const SIM={
+back:"t=0.0s  🤖 '…so the cache stores the prefix—'\nt=1.2s  🗣️ you: 'uh-huh'  (overlap)\n\nTURN-BASED: VAD fires → reply aborted → awkward restart.\nDUPLEX: classified as backchannel → keeps talking, maybe a brief nod in prosody. ✅",
+barge:"t=0.0s  🤖 '…now connect the red wire to—'\nt=1.0s  ✋ you: 'WAIT, that's the wrong wire!'\n\nTURN-BASED: deaf until its turn ends. Damage done.\nDUPLEX: barge-in detected → yields mid-sentence → 'Stopping. Which wire do you see?' ✅",
+bg:"t=0.0s  🤖 '…step three is the seal—'\nt=0.8s  📺 TV: '…and now, the weather…'\n\nTURN-BASED: may trigger a false turn / interruption.\nDUPLEX: background-speech restraint → ignores chatter, continues. ✅"};
+function sim(k){$('simOut').textContent=SIM[k];}
+const QUIZ=[
+["What makes Duplex 1 'full-duplex'?",["It answers faster","It listens, watches and talks simultaneously on one timeline","It has two speakers"],1],
+["You say 'uh-huh' while Duplex explains. Ideally it…",["Stops immediately","Keeps talking — that's a backchannel","Restarts the answer"],1],
+["A 10-minute Duplex audio session costs (session time)?",["$0.09","$0.90, silence included","Free until you speak"],1],
+["Duplex 1 today is…",["In the Gemini app for everyone","v1beta, developer-only, English-optimized","A telephony product"],1],
+["The 88.4% Full-Duplex-Bench figure is…",["Independently replicated","Google-reported at launch","A user rating"],1],
+["Why does Google warn against always-on Duplex apps?",["Battery life","Continuous capture can record bystanders; consent required","It gets bored"],1]];
+let answered={},score=0;
+QUIZ.forEach((q,qi)=>{const d=document.createElement('div');d.className='q';
+d.innerHTML='<strong>'+(qi+1)+'. '+q[0]+'</strong>';
+q[1].forEach((opt,oi)=>{const b=document.createElement('button');b.textContent=opt;
+b.onclick=()=>{if(answered[qi]!==undefined)return;answered[qi]=oi;
+if(oi===q[2]){b.className='right';score++;}else{b.className='wrong';d.children[1+q[2]].className='right';}
+$('score').textContent=score+' / 6';};d.appendChild(b);});
+$('quizBox').appendChild(d);});
+</script></body></html>
