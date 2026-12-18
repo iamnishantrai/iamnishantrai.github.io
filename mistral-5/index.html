@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mistral 5: The 95B Model That Fits on One GPU — A Comic by Nishant Rai</title>
+<meta name="description" content="On 17 Dec 2026 Mistral + NVIDIA previewed Mistral 5 Nano (95B total, 7B active, one Hopper GPU) and Flash (422B/24B, 40.4 AA Index, Mistral-reported). How mixture-of-experts makes huge models cheap, what the modified-MIT license really says, and what is still undisclosed — 101 to PhD, as a comic."/>
+<link rel="canonical" href="https://iamnishantrai.github.io/mistral-5/"/>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fdf6ec;color:#18181b;background-image:radial-gradient(#e8dcc4 1.25px,transparent 1.25px);background-size:22px 22px;line-height:1.55}
+a{color:#c2410c}header{position:sticky;top:0;z-index:9;background:#18181b;color:#fff;border-bottom:4px solid #ea580c}
+.hwrap{max-width:1100px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.logo{font-weight:900;letter-spacing:.04em}.logo span{background:#ea580c;padding:2px 8px;border-radius:6px;border:2px solid #fff}
+nav a{color:#fff;text-decoration:none;font-size:.82rem;font-weight:700;background:#27272a;border:1px solid #52525b;padding:6px 10px;border-radius:8px;margin-left:6px}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px}
+.box{border:3.5px solid #18181b;box-shadow:6px 6px 0 #18181b;border-radius:18px;padding:26px;margin:26px 0;background:#fff}
+.cover{background:linear-gradient(135deg,#ffedd5,#fecaca 55%,#ffd166)}
+.kicker{display:inline-block;background:#18181b;color:#fdba74;font-size:.78rem;font-weight:800;padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:.98;margin:16px 0;text-transform:uppercase;letter-spacing:.01em}
+h2{font-size:clamp(1.6rem,4vw,2.3rem);margin:.2em 0 .4em;line-height:1.1}h3{margin:.4em 0}
+.lede{font-size:1.15rem;font-weight:700}.card{background:rgba(255,255,255,.92);border:2px solid #18181b;border-radius:12px;padding:14px;box-shadow:4px 4px 0 #18181b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:18px}
+.pill{display:inline-block;background:#fff;border:2px solid #18181b;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem;margin:3px}
+.ep{border:3px solid #18181b;border-radius:16px;padding:22px;margin:20px 0;background:#fff;box-shadow:5px 5px 0 #18181b}
+.tag{display:inline-block;font-weight:800;font-size:.75rem;padding:4px 10px;border:2px solid #18181b;border-radius:999px;transform:rotate(-1.5deg)}
+.bubble{background:#fff7ed;border:3px solid #18181b;border-radius:16px;padding:12px 15px;font-weight:700;margin:12px 0}
+.depth{border:2.5px solid #18181b;border-radius:12px;padding:12px 15px;margin:12px 0;font-size:.95rem}
+.d101{background:#fef9c3}.dcs{background:#e0f2fe}.dphd{background:#ede9fe}
+.formula{font-family:ui-monospace,Menlo,monospace;background:#18181b;color:#fdba74;border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:nowrap;font-size:.88rem}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{border:2px solid #18181b;padding:8px 10px;text-align:left}th{background:#ffedd5}
+input[type=range]{width:100%;accent-color:#ea580c}label{font-weight:700;font-size:.9rem}
+.btn{border:3px solid #18181b;box-shadow:4px 4px 0 #18181b;background:#ea580c;color:#fff;font-weight:800;padding:10px 16px;border-radius:10px;cursor:pointer;margin:4px}
+.btn.alt{background:#f59e0b;color:#18181b}.btn:hover{transform:translate(-1px,-1px)}
+.big{font-size:1.7rem;font-weight:900}.muted{color:#52525b;font-size:.9rem}
+.timeline{font-family:ui-monospace,monospace;background:#18181b;color:#fdba74;border-radius:12px;padding:14px;min-height:120px;white-space:pre-wrap;font-size:.9rem}
+.experts{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:14px 0}
+.expert{border:2.5px solid #18181b;border-radius:10px;padding:10px 4px;text-align:center;font-weight:800;background:#f4f4f5;transition:all .25s}
+.expert.on{background:#ea580c;color:#fff;transform:scale(1.08) rotate(-2deg)}
+.q{margin:16px 0}.q button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:2.5px solid #18181b;border-radius:10px;background:#fff;font-weight:600;cursor:pointer}
+.q button.right{background:#bbf7d0}.q button.wrong{background:#fecaca}
+footer{max-width:1100px;margin:auto;padding:0 16px 40px;color:#52525b;font-size:.9rem}
+mark{background:#fed7aa;padding:0 3px}
+</style></head><body>
+<header><div class="hwrap"><div class="logo"><span>🐱</span> MISTRAL 5 · 101 → PhD</div>
+<nav><a href="#episodes">📚 Episodes</a><a href="#labs">🧪 Labs</a><a href="#quiz">🎓 Quiz</a><a href="../reading/">📖 Reading</a><a href="../">🏠 Nishant Rai</a></nav></div></header>
+<main>
+<section class="box cover">
+<span class="kicker">📰 THE NEWS · 17 DEC 2026 · MISTRAL AI + NVIDIA</span>
+<h1>The 95B model that fits on one GPU!</h1>
+<p class="lede">Mistral and NVIDIA previewed the <em>NemoChonks</em>: <strong>Mistral 5 Nano</strong> (95B parameters, only 7B awake per token) and <strong>Mistral 5 Flash</strong> (422B / 24B active) — open weights, frontier claims, and a license with a velvet rope.</p>
+<div class="card"><p>Frontier open models had become behemoths: over a trillion parameters, a rack of GPUs, a cloud bill with commas. Mistral's bet is the opposite direction — <mark>huge total knowledge, tiny per-token compute</mark>. Nano runs on a single NVIDIA Hopper GPU. Flash claims 40.4 on the Artificial Analysis Intelligence Index at $0.21 per million input tokens. This comic explains the trick (mixture-of-experts), the economics, the license catch, and what Mistral hasn't disclosed. Benchmarks are labelled Mistral-reported throughout.</p></div>
+<p><span class="pill">🎈 101 intuition</span><span class="pill">🎓 CS depth</span><span class="pill">🔬 PhD formulas</span><span class="pill">🧪 2 interactive labs</span><span class="pill">🎓 Final quiz</span></p>
+<div class="grid">
+<div class="card"><div class="big">🐱 NANO 95B/7B</div><p>95B total, 7B active per token. Runs on one Hopper GPU, or $0.105/M input via API.</p></div>
+<div class="card"><div class="big">⚡ FLASH 422B/24B</div><p>422B total, 24B active. 40.4 AA Intelligence Index — Mistral-reported.</p></div>
+<div class="card"><div class="big">💸 $0.105–0.21/M</div><p>Preview API input pricing. Nano is exactly half of Flash on every line.</p></div>
+<div class="card"><div class="big">📜 MODIFIED MIT</div><p>Open weights — free unless you're a model hoster or a very big company.</p></div>
+</div></section>
+
+<div id="episodes"><section class="ep"><span class="tag" style="background:#fde68a">EP 1 · THE BEHEMOTH PROBLEM</span>
+<h2>Open frontier models got too big to run</h2><p>Mistral says it plainly: today's general-intelligence leaders are <strong>behemoths over 1 trillion parameters</strong>. If you want to host one in your own datacenter or VPC — because your data is sensitive, your regulator insists, or your cloud bill hurts — you need a cluster, not a GPU. Open weights you cannot afford to run are open in law, server-class in practice.</p>
+ <p>On <strong>17 Dec 2026</strong> Mistral previewed its answer, built with NVIDIA through the <strong>Nemotron Coalition</strong>: two models nicknamed, very officially, the <strong>NemoChonks</strong>. <strong>Nano</strong>: 95B parameters, 7B active. <strong>Flash</strong>: 422B, 24B active. Both are <mark>preview releases</mark> — Mistral says more improvement is coming — with weights on Hugging Face and APIs live today.</p>
+<div class="bubble">🐱 Mistral: “Pound-for-pound, the best open models ever released.” &nbsp;🧐 Skeptic: “Pound-for-pound is doing a lot of work in that sentence. Show me the maths.”</div>
+<div class="depth d101">🎈 <strong>101:</strong> A library with a million books, but you only ever open seven at a time.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> Total parameters = memory footprint + stored knowledge. Active parameters ≈ compute per token. MoE decouples the two.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> The Pareto claim is intelligence per active FLOP and per dollar, not raw intelligence — a different frontier than the trillion-parameter race.</div></section>
+
+<section class="ep"><span class="tag" style="background:#fed7aa">EP 2 · THE TRICK: MIXTURE OF EXPERTS</span>
+<h2>95 billion parameters, 7 billion awake</h2><p>Both models are <strong>mixture-of-experts (MoE)</strong> networks. Instead of one giant feed-forward block that every token must pass through, the network holds many specialist sub-networks — <em>experts</em> — and a learned <strong>router</strong> sends each token to only a few of them. A token about Python syntax wakes the code experts; a token about contract law wakes different ones. The rest sleep, costing memory but not compute.</p>
+ <p>That is how Nano can <em>store</em> 95B parameters of knowledge yet <em>spend</em> roughly a 7B model's compute per token — about 7% of itself awake at once. Flash wakes 24B of 422B, under 6%. Model-card reporting puts the precise counts at 95.2B/6.7B and 422.1B/24.1B; Mistral's announcement rounds to 95/7 and 422/24.</p>
+ <div class="formula">compute/token ≈ 2 × active params &nbsp;·&nbsp; Nano: ~14 GFLOP/token, not ~190</div>
+<div class="depth d101">🎈 <strong>101:</strong> A hospital with 500 specialists on staff, but your case only sees the 3 who know your condition.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> Sparse activation: router picks top-k experts per token per layer; attention is usually dense, feed-forward layers are sparse.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> Router quality is destiny — load balancing, expert collapse, and token-dropping under capacity limits decide whether sparsity helps or quietly hurts tail domains.</div></section>
+
+<section class="ep"><span class="tag" style="background:#bbf7d0">EP 3 · ONE GPU, SERIOUSLY?</span>
+<h2>Why Nano fits on a single Hopper</h2><p>“Runs on a single NVIDIA Hopper GPU” is a memory statement before it is a speed statement. 95B parameters at 2 bytes each (bf16) is ~190 GB — too much for one 80 GB H100. Quantized to ~4-6 bits per weight, the checkpoint shrinks to roughly <strong>63 GB</strong> (per model-card reporting), which fits an H100/H200 with room for the KV cache. The 7B active parameters then make each token cheap to compute.</p>
+ <p>Flash is the bigger sibling in every sense: a ~258 GB checkpoint needing, per model-card reporting, 8×H100, 4×H200, or 2×B200/B300 to self-host. Still far from a trillion-parameter cluster — but “download and run” means Nano, not Flash. Both accept <strong>text and images</strong> and return text; Mistral highlights them inspecting their own renders and refining 3D scenes and shaders step by step.</p>
+<div class="depth d101">🎈 <strong>101:</strong> Nano is a bookshelf that fits in your office. Flash needs a small room. The trillion-parameter rivals need a warehouse.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> Serving cost = weights memory (total params × bits) + KV cache + active-param compute. Quantization trades a little quality for a lot of fit.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> At 7B active, decode is memory-bandwidth-bound: you stream the awake experts' weights per token. Expert locality and caching decide real tokens/sec, not FLOPs on paper.</div></section>
+
+<section class="ep"><span class="tag" style="background:#ddd6fe">EP 4 · BUILT BY TWO COMPANIES</span>
+<h2>Mistral × NVIDIA: who did what</h2><p>These are the first models of NVIDIA's <strong>Nemotron Coalition</strong> pattern: Mistral and NVIDIA's Nemotron pretraining teams <strong>pre-trained jointly</strong> on NVIDIA's <strong>DSX AI Factory Platform</strong>, and <strong>Mistral did the post-training</strong> — the instruction tuning, alignment, and refusal behaviour that turn a base model into a product. Secondary reporting of the model cards puts pretraining at ~21 trillion tokens for Nano and ~30 trillion for Flash.</p>
+ <p>Why does the split matter? Pretraining is where the compute bill and the data curation live; post-training is where personality, safety, and agent behaviour live. Mistral keeps the second, shares the first with the company that sells the shovels. Sovereign-AI customers — Mistral's pitch is explicit — get a European lab's model they can run inside their own walls.</p>
+<div class="depth d101">🎈 <strong>101:</strong> NVIDIA helped raise the kid; Mistral taught it manners.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> Joint pretraining + solo post-training = shared base capability, differentiated alignment and product behaviour.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> Watch what coalition pretraining does to diversity: if many labs share base-model recipes and data mixes, their failure modes may correlate.</div></section>
+
+<section class="ep"><span class="tag" style="background:#fecaca">EP 5 · BENCHMARKS, WITH A SKEPTIC</span>
+<h2>40.4 on the AA Index — Mistral-reported</h2><p>Mistral reports Flash at <strong>40.4 on the Artificial Analysis Intelligence Index</strong> (v5.0.2), claiming it matches the latest DeepSeek, GLM, and Qwen open models at significantly smaller size and outperforms every US-built open-weight model. Internal evals: on 200 held-out merged PRs from Mistral's own monorepo, Flash solves <strong>77%</strong> (vs 60% for Mistral Large 4, 6% for Devstral 2 a year ago), and Nano beats Large 4 while running <strong>15× faster</strong> — all Mistral-reported. Surge AI third-party blind comparisons, as reported by Mistral, give Flash 68% win rate vs Kimi K3.1 and 64% vs DeepSeek-Flash.</p>
+ <div class="bubble">🧐 Skeptic: “Internal PR benchmark, vendor-chosen comparisons, preview weights. The 40.4 is the number to replicate — independently, on final weights.”</div>
+ <p>Fair. Preview numbers move, internal benchmarks flatter, and “best balance for 90% of workloads” is positioning, not measurement. What is genuinely checkable today: the weights are downloadable, so anyone can run their own evals. That is the open-weight advantage — claims you can audit.</p>
+<div class="depth d101">🎈 <strong>101:</strong> Top marks on the report card — but you can re-mark the exam yourself, because the weights are public.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> Composite indices hide slice behaviour; check coding, tool-use, and long-context slices separately before adopting.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> Held-out PRs reduce contamination for Mistral's own repo, but say little about distribution shift to your codebase. Your eval set is the only ground truth that pays.</div></section>
+
+<section class="ep"><span class="tag" style="background:#fde68a">EP 6 · THE PRICE OF A TOKEN</span>
+<h2>$0.105 vs $0.21: agent economics</h2><table><tr><th>Preview API price / 1M tokens</th><th>Nano</th><th>Flash</th></tr>
+ <tr><td>Input</td><td>$0.105</td><td>$0.21</td></tr>
+ <tr><td>Cached input</td><td>$0.0125</td><td>$0.025</td></tr>
+ <tr><td>Output</td><td>$0.30</td><td>$0.60</td></tr></table>
+ <p>Nano is exactly half of Flash on every line — pricing as a statement about active parameters. Why it matters: agents don't make one call, they make <strong>thousands of steps</strong>, re-reading context each time. At these prices, a million input tokens costs about the price of a coffee's foam. Cached input at ~12% of fresh input rewards stable system prompts and tool schemas. Try Lab 1 to price your own agent loop.</p>
+ <div class="formula">agent cost ≈ steps × (fresh input + cached input + output) — caching is the discount that compounds</div>
+<div class="depth d101">🎈 <strong>101:</strong> When thinking is this cheap, you let the agent think more steps instead of rationing its thoughts.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> Per-token price tracks active params + serving efficiency; prefix caching turns repeated context into a near-free re-read.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> Cheap tokens shift the bottleneck to latency, tool reliability, and verification — the scarce resource becomes trustworthy steps, not tokens.</div></section>
+
+<section class="ep"><span class="tag" style="background:#fed7aa">EP 7 · THE LICENSE VELVET ROPE</span>
+<h2>Modified MIT: free, unless you're big</h2><p>Both models ship under the <strong>Mistral Ecosystem Open-Weight 5 license</strong>, a modified MIT. Mistral's own summary: <em>“free to use unless you are making a lot of money from them (model hosters or big companies). Testing and benchmarking are permitted.”</em> Reporting of the license text puts numbers on “a lot”: a separate commercial agreement is required if you run a <strong>model-as-a-service</strong> business, or if your organisation (with affiliates) has over <strong>$1 billion in revenue</strong> over any 12 consecutive months. Temporary internal testing and benchmarking are exempt.</p>
+ <p>So: a startup embedding Nano in a product feature — fine. A cloud reselling raw Mistral 5 API access — talk to Mistral. A Fortune-500 running it internally — also talk to Mistral. That is not an open-source license in the OSI sense; it is open weights with a revenue tollbooth. Read the license itself before production, not a comic about it. (Not legal advice.)</p>
+<div class="depth d101">🎈 <strong>101:</strong> Free puppy, unless you're a pet-shop chain or a billionaire — then negotiate.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> License choice is architecture: it decides who can host, resell, and build competing APIs on the weights.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> Revenue-threshold licenses segment the ecosystem: permissive for builders, rent-extracting at scale. Watch whether final weights keep the same terms.</div></section>
+
+<section class="ep"><span class="tag" style="background:#bbf7d0">EP 8 · DEFENDERS, PREVIEWS, AND WHAT'S NEXT</span>
+<h2>Sovereign cyber-defense and the honest unknowns</h2><p>Mistral's sharpest pitch is <strong>cyber-defense</strong>: Nano reportedly excels at vulnerability patching with the highest refusal rates for malicious tasks among open models (Mistral-reported, internal + external safety benchmarks), and because it runs on one GPU, a security team can run frontier-class defense <strong>entirely in-house</strong> — no API dependency a provider can price-hike or suspend. Legitimate offensive work goes through a vetted, KYC-gated Cyber Program.</p>
+ <p>The honest unknowns: these are <strong>previews</strong> with no final-release date; architecture details beyond total/active counts, training-data composition, and Nano's AA score are not in the announcement; preview pricing and license terms may change; and no independent benchmark replication existed at writing. The direction, though, is clear — the open frontier is competing on <mark>intelligence per active parameter</mark>, and a 95B model on one GPU is what that race looks like.</p>
+ <div class="bubble">🐱 “Go feed them your hardest problems. They're hungry.” — Mistral, 17 Dec 2026. The weights are public; the audit is yours to run.</div>
+<div class="depth d101">🎈 <strong>101:</strong> Big brain, small appetite, your own hardware. That's the whole pitch.</div>
+<div class="depth dcs">🎓 <strong>CS:</strong> Preview status = pin versions, expect churn, re-eval on final weights before committing production traffic.</div>
+<div class="depth dphd">🔬 <strong>PhD:</strong> If active-parameter efficiency keeps compounding, serving economics — not parameter counts — becomes the frontier metric that matters.</div></section></div>
+
+<section class="box" id="labs"><span class="tag" style="background:#fed7aa">🧪 LAB 1 · PRICE YOUR AGENT LOOP</span>
+<h2>What does a thousand-step agent cost?</h2>
+<p>Preview API prices: Nano $0.105/$0.0125/$0.30 and Flash $0.21/$0.025/$0.60 per 1M input/cached/output tokens. Drag to your workload.</p>
+<label>Agent steps per task: <span id="stepsV">200</span></label><input type="range" id="steps" min="10" max="2000" step="10" value="200">
+<label>Context re-read per step (K tokens): <span id="ctxV">50</span>K</label><input type="range" id="ctx" min="5" max="500" step="5" value="50">
+<label>Cached share of context: <span id="cacheV">80</span>%</label><input type="range" id="cache" min="0" max="98" value="80">
+<label>Output per step (tokens): <span id="outV">500</span></label><input type="range" id="out" min="100" max="4000" step="100" value="500">
+<div class="grid">
+<div class="card"><h3>🐱 Nano per task</h3><div class="big" id="nanoCost">$0.00</div><p class="muted" id="nanoNote"></p></div>
+<div class="card"><h3>⚡ Flash per task</h3><div class="big" id="flashCost">$0.00</div><p class="muted">Exactly 2× Nano at preview pricing — the question is whether the extra intelligence saves steps.</p></div>
+</div>
+<p><strong>Lesson:</strong> at MoE prices, caching discipline matters more than model choice. A stable prefix turns context re-reads into a rounding error.</p>
+</section>
+
+<section class="box"><span class="tag" style="background:#bbf7d0">🧪 LAB 2 · THE EXPERT ROUTER</span>
+<h2>Which experts wake up?</h2>
+<p>24 experts on staff, only a few awake per token — that's the MoE trick (illustrative; Mistral hasn't disclosed exact expert counts). Send different tokens through:</p>
+<button class="btn" onclick="route('code')">💻 “def merge_sort(”</button>
+<button class="btn alt" onclick="route('law')">⚖️ “indemnification clause”</button>
+<button class="btn" onclick="route('img')">🖼️ [image of a dashboard]</button>
+<button class="btn alt" onclick="route('math')">∑ “eigenvalue of”</button>
+<div class="experts" id="experts"></div>
+<div class="timeline" id="routeOut">Pick a token…</div>
+<p class="muted">Illustrative routing, not Mistral's actual router. Real routers are learned, per-layer, and far less tidy.</p>
+</section>
+
+<section class="box"><h2>101 → CS → PhD Translator</h2>
+<table><tr><th>Idea</th><th>🎈 101</th><th>🎓 CS</th><th>🔬 PhD</th></tr>
+<tr><td>MoE</td><td>500 specialists, 3 on your case</td><td>Sparse top-k expert routing</td><td>Load balancing vs expert collapse</td></tr>
+<tr><td>Active params</td><td>Books open right now</td><td>Compute per token</td><td>Bandwidth-bound decode economics</td></tr>
+<tr><td>One-GPU Nano</td><td>Bookshelf in your office</td><td>Quantized weights + KV cache fit</td><td>Expert locality decides tokens/sec</td></tr>
+<tr><td>Modified MIT</td><td>Free puppy, velvet rope</td><td>Hosting/resale rights segmented</td><td>Revenue tollbooth at ecosystem scale</td></tr>
+</table></section>
+
+<section class="box" id="quiz"><h2>🎓 Final Quiz</h2><p class="muted">Score: <span id="score">0 / 6</span></p><div id="quizBox"></div></section>
+
+<section class="box"><h2>📚 Sources &amp; further reading</h2>
+<ul>
+<li><a href="https://mistral.ai/news/mistral-5/">Mistral AI — “Mistral 5. Nano and Flash”</a> (17 Dec 2026) — primary source: 95B/7B Nano on one Hopper GPU, 422B/24B Flash, 40.4 AA Index, preview pricing, modified-MIT license, NVIDIA/Nemotron Coalition pretraining + Mistral post-training, internal evals. All benchmark figures Mistral-reported.</li>
+<li><a href="https://docs.mistral.ai/models">Mistral documentation — Models</a> — Nano/Flash v5.0 listings as compact/balanced open-weight MoE models.</li>
+<li>Model-card reporting (17–18 Dec 2026) for exact counts (95.2B/6.7B, 422.1B/24.1B), checkpoint sizes (~63 GB Nano, ~258 GB Flash), Flash hardware (8×H100 / 4×H200 / 2×B200-B300), pretraining tokens (~21T/~30T), and the license's $1B-revenue / model-as-a-service thresholds — read the license text itself before production use; this comic is not legal advice.</li>
+<li><a href="../gemini-live-duplex/">Gemini Live Duplex: The AI That Listens While It Talks</a> — yesterday's comic.</li>
+<li><a href="../deepseek-flash/">DeepSeek Flash: The Cheap Agent</a> — the MoE economics story from earlier this week; compare licenses (MIT vs modified MIT).</li>
+<li><a href="../reading/">What I read today</a> — the reading log this comic belongs to.</li>
+</ul>
+<p class="muted">Written 18 Dec 2026 for @superintelligence.simplified. Prices, license terms, and benchmarks checked against Mistral's announcement on 18 Dec 2026; both models are previews and figures will change. Benchmarks are Mistral-reported and not independently replicated at writing.</p>
+</section>
+</main>
+<footer>© Nishant Rai · <a href="../reading/">Reading log</a> · <a href="../">Homepage</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+function lab1(){const s=+$('steps').value,c=+$('ctx').value*1000,ch=+$('cache').value/100,o=+$('out').value;
+$('stepsV').textContent=s;$('ctxV').textContent=$('ctx').value;$('cacheV').textContent=$('cache').value;$('outV').textContent=o;
+const fresh=s*c*(1-ch)/1e6,cached=s*c*ch/1e6,out=s*o/1e6;
+const nano=fresh*0.105+cached*0.0125+out*0.30, flash=nano*2;
+$('nanoCost').textContent='$'+nano.toFixed(2);$('flashCost').textContent='$'+flash.toFixed(2);
+$('nanoNote').textContent='Per 1,000 tasks: $'+(nano*1000).toFixed(0)+' on Nano. Cached context is '+(100*cached*0.0125/Math.max(nano,1e-9)).toFixed(0)+'% of the bill despite being '+$('cache').value+'% of tokens read.';}
+['steps','ctx','cache','out'].forEach(i=>$(i).addEventListener('input',lab1));lab1();
+const NAMES=['code','math','law','vision','chat','science','tools','lang','code','math','data','vision','chat','law','tools','science','lang','data','code','vision','math','chat','tools','law'];
+const ex=$('experts');NAMES.forEach((n,i)=>{const d=document.createElement('div');d.className='expert';d.id='ex'+i;d.textContent=n;ex.appendChild(d);});
+const ROUTES={code:[0,8,18,6],law:[2,13,23,4],img:[3,11,19,10],math:[1,9,20,5]};
+const NOTES={code:"💻 Code token → code + tools experts awake. 20 experts sleep. Compute ≈ 7B-active model, knowledge ≈ 95B library.",
+law:"⚖️ Legal token → law + chat experts. Same network, different specialists — no retraining, just routing.",
+img:"🖼️ Image token → vision + data experts. Multimodal input rides the same sparse backbone.",
+math:"∑ Math token → math + science experts. The router learned these clusters during pretraining; nobody hand-labelled them."};
+function route(k){NAMES.forEach((n,i)=>$('ex'+i).classList.toggle('on',ROUTES[k].includes(i)));$('routeOut').textContent=NOTES[k];}
+const QUIZ=[
+["Nano is 95B total but cheap per token because…",["It is quantized to 1 bit","Only ~7B parameters are active per token (MoE routing)","It runs on CPU"],1],
+["Flash's 40.4 AA Intelligence Index score is…",["Independently replicated","Mistral-reported for a preview model","A user rating"],1],
+["Nano fits on one Hopper GPU mainly because…",["7B active params shrink the weights","Quantized ~63GB checkpoint fits H100/H200 memory; active compute is small","GPUs got bigger"],1],
+["The modified-MIT license requires a separate deal if you…",["Use it in a startup product","Run model-as-a-service or exceed ~$1B revenue (per license reporting)","Benchmark it"],1],
+["Who pre-trained and post-trained Mistral 5?",["Mistral alone","Joint Mistral+NVIDIA pretraining; Mistral post-training","NVIDIA alone"],1],
+["Preview status means…",["Final weights, fixed prices","More improvement coming; pricing/terms may change","Invite-only"],1]];
+let answered={},score=0;
+QUIZ.forEach((q,qi)=>{const d=document.createElement('div');d.className='q';
+d.innerHTML='<strong>'+(qi+1)+'. '+q[0]+'</strong>';
+q[1].forEach((opt,oi)=>{const b=document.createElement('button');b.textContent=opt;
+b.onclick=()=>{if(answered[qi]!==undefined)return;answered[qi]=oi;
+if(oi===q[2]){b.className='right';score++;}else{b.className='wrong';d.children[1+q[2]].className='right';}
+$('score').textContent=score+' / 6';};d.appendChild(b);});
+$('quizBox').appendChild(d);});
+</script></body></html>
