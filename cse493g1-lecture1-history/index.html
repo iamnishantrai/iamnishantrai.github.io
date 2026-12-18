@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>543 Million Years to AlexNet — UW CSE 493G1 Lecture 1 Comic by Nishant Rai</title>
+<meta name="description" content="Day 1 comic for UW CSE 493G1 Lecture 1, Introduction and History (Ranjay Krishna et al.): what deep learning is, how computer vision grew from camera obscura to ImageNet and AlexNet, and why scale changed everything — 101 to PhD."/>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Inter',sans-serif;background-color:#fcf8f0;color:#18181b;background-image:radial-gradient(#e2dac8 1.25px,transparent 1.25px);background-size:22px 22px;overflow-x:hidden}
+.font-comic-title{font-family:'Bangers',cursive;letter-spacing:.04em}.font-mono-code{font-family:'JetBrains Mono',monospace}
+.comic-box{border:3.5px solid #18181b;box-shadow:6px 6px 0 #18181b}.comic-box-sm{border:2.5px solid #18181b;box-shadow:4px 4px 0 #18181b}
+.comic-btn{border:3px solid #18181b;box-shadow:4px 4px 0 #18181b;transition:all .12s ease}.comic-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #18181b}
+.speech-bubble{position:relative;background:#fff;border:3px solid #18181b;border-radius:18px;padding:12px 15px;box-shadow:3px 3px 0 rgba(24,24,27,.9);font-family:'Comic Neue',cursive;font-weight:700;font-size:1.02rem;line-height:1.36}
+.narrator-box{border:3px solid #18181b;padding:6px 12px;font-weight:800;font-size:.85rem;box-shadow:3px 3px 0 #18181b}
+.sfx-badge{font-family:'Bangers',cursive;letter-spacing:.06em;border:2.5px solid #18181b;box-shadow:3px 3px 0 #18181b;transform:rotate(-3deg);display:inline-block}
+.depth-note{border:2.5px solid #18181b;border-radius:12px;padding:10px 14px;font-size:.92rem;line-height:1.55}
+.bar-track{height:26px;border:2.5px solid #18181b;border-radius:999px;background:#fff;overflow:hidden}
+.bar-fill{height:100%;transition:width .35s ease}
+input[type=range]{accent-color:#6d28d9;width:100%}
+@keyframes pulsePop{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.06) rotate(-1deg)}}.animate-sfx{animation:pulsePop 2.4s ease-in-out infinite}
+table.translator th,table.translator td{border:2px solid #18181b;padding:10px 12px;vertical-align:top;text-align:left}
+</style></head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-40 bg-[#18181b] text-white border-b-4 border-[#6d28d9] shadow-md">
+<div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+<a href="#cover" class="flex items-center gap-2.5"><span class="bg-[#6d28d9] text-white font-comic-title text-xl px-2.5 py-0.5 rounded border-2 border-white shadow-[2px_2px_0px_#fff]">👁️</span><span class="font-comic-title text-xl tracking-wider">CSE 493G1 · DAY 1</span><span class="hidden md:inline-block ml-2 text-xs bg-amber-300 text-zinc-900 font-bold px-2 py-0.5 rounded border border-zinc-900">101 → PhD</span></a>
+<nav class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+<a href="#episodes" class="px-2.5 py-1.5 rounded bg-zinc-800 text-amber-300 border border-zinc-600">📚 Episodes</a>
+<a href="#labs" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">🧪 Labs</a>
+<a href="#translator" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">🗣️ Translator</a>
+<a href="#quiz" class="px-2.5 py-1.5 rounded bg-zinc-800 text-emerald-300 border border-zinc-600">🎓 Quiz</a>
+<a href="../reading/" class="px-2.5 py-1.5 rounded bg-zinc-800 text-white border border-zinc-600">📖 Reading</a>
+<a href="../" class="px-2.5 py-1.5 rounded bg-[#6d28d9] text-white border-2 border-white">🏠 Nishant Rai</a></nav>
+<div class="w-full flex flex-wrap items-center gap-1.5" aria-label="Depth switcher">
+<span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-300 mr-1">Depth:</span>
+<button id="depthBtnEli5" onclick="setDepthMode('eli5')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-300 text-zinc-900">🎈 101</button>
+<button id="depthBtnUndergrad" onclick="setDepthMode('undergrad')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white">🎓 CS Lecture</button>
+<button id="depthBtnAdv" onclick="setDepthMode('adv')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white">🔬 PhD</button>
+<button id="depthBtnAll" onclick="setDepthMode('all')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white">📚 All 3</button>
+</div></div></header>
+
+<main class="max-w-6xl w-full mx-auto px-4 py-6 sm:py-8"><div class="space-y-8">
+<section id="cover" class="comic-box bg-gradient-to-br from-[#ddd6fe] via-[#bae6fd] to-[#ffd166] rounded-2xl p-6 sm:p-9 relative overflow-hidden">
+<div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-7 space-y-5">
+<div class="inline-flex flex-wrap items-center gap-2 bg-zinc-900 text-amber-300 text-xs font-extrabold px-3.5 py-1.5 rounded-full border-2 border-zinc-900 shadow-[3px_3px_0px_#6d28d9]"><span>🎓 UW CSE 493G1 · LECTURE 1</span><span class="text-white">·</span><span class="text-emerald-300">INTRODUCTION &amp; HISTORY</span></div>
+<h1 class="font-comic-title text-5xl sm:text-7xl leading-none drop-shadow-[3px_3px_0px_#ffffff]">543 MILLION<br/>YEARS TO<br/>ALEXNET!</h1>
+<p class="text-lg sm:text-xl font-extrabold leading-snug">Eyes evolved, cameras shrank the world into a dark box, scientists argued for fifty years about how to see — and then, in 2012, <span class="bg-amber-200 px-1">data + compute + an old idea</span> cut the error rate roughly in half.</p>
+<p class="text-sm sm:text-base font-medium bg-white/90 p-4 rounded-xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181b]">This is Day 1 of learning deep learning in public, following <b>UW CSE 493G1</b> (Ranjay Krishna et al.). Lecture 1 is a history lesson with a punchline: deep learning is not a brand-new trick. It is a stack of simple layers that <em>improve from data</em> — an idea whose pieces sat on shelves for decades until datasets and hardware got big enough to make it sing. Original comic retelling; no slide images or text copied wholesale. Course credit and links are in Sources.</p>
+<div class="flex flex-wrap gap-3"><a href="#episodes" class="comic-btn bg-[#6d28d9] text-white font-comic-title text-2xl px-7 py-3 rounded-xl">▶ Start Episode 1</a>
+<a href="#labs" class="comic-btn bg-white font-extrabold text-sm sm:text-base px-5 py-3 rounded-xl">🧪 Play with the labs</a></div>
+<div class="flex flex-wrap gap-4 text-xs font-bold"><span>🎈 101 intuition</span><span>🎓 CS-lecture depth</span><span>🔬 PhD formulas</span><span>🧪 2 interactive labs</span><span>🎓 Final quiz</span></div></div>
+<div class="lg:col-span-5 grid grid-cols-2 gap-4">
+<div class="comic-box-sm bg-white rounded-xl p-4 text-center"><div class="text-5xl">🐙</div><div class="font-comic-title text-lg mt-2">THE OCTOPUS</div><div class="text-[11px] font-bold text-zinc-700">Evolved a camera eye<br/>independently.<br/>Convergence is a clue.</div></div>
+<div class="comic-box-sm bg-[#bae6fd] rounded-xl p-4 text-center"><div class="text-5xl">📦</div><div class="font-comic-title text-lg mt-2">THE DARK BOX</div><div class="text-[11px] font-bold text-zinc-700">Camera obscura,<br/>Gemma Frisius, 1545.<br/>Light in, image flipped.</div></div>
+<div class="comic-box-sm bg-[#bbf7d0] rounded-xl p-4 text-center"><div class="text-5xl">🧠</div><div class="font-comic-title text-lg mt-2">THE HIERARCHY</div><div class="text-[11px] font-bold text-zinc-700">Edges → parts → objects.<br/>Hubel &amp; Wiesel,<br/>Nobel 1981.</div></div>
+<div class="comic-box-sm bg-[#fbcfe8] rounded-xl p-4 text-center"><div class="text-5xl">🏆</div><div class="font-comic-title text-lg mt-2">ALEXNET 2012</div><div class="text-[11px] font-bold text-zinc-700">Top-5 error ≈26% → ≈15%<br/>(approx., labelled).<br/>The field flipped.</div></div>
+</div></div></section>
+
+<div id="episodes" class="space-y-8"></div>
+
+<section id="labs" class="space-y-8">
+<div class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6">
+<span class="bg-amber-300 text-zinc-900 font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 1 · TIMELINE EXPLORER</span>
+<h3 class="font-comic-title text-2xl sm:text-3xl mt-2">Click an era. Watch the idea change.</h3>
+<p class="text-sm text-zinc-300 mt-1">Six eras, one question: <b>where does the knowledge come from</b> — evolution, a human designer, or the data itself? Tap each era and read the verdict.</p>
+<div id="eraButtons" class="flex flex-wrap gap-2 mt-5"></div>
+<div id="eraCard" class="mt-5 bg-zinc-800 border-2 border-amber-300 rounded-xl p-5"></div>
+</div>
+
+<div class="comic-box bg-zinc-900 text-white rounded-2xl p-5 sm:p-6">
+<span class="bg-amber-300 text-zinc-900 font-comic-title text-base px-2.5 py-0.5 rounded">🧪 LAB 2 · SCALE CALCULATOR</span>
+<h3 class="font-comic-title text-2xl sm:text-3xl mt-2">Same idea, a million times the fuel</h3>
+<p class="text-sm text-zinc-300 mt-1">Lecture 1's scale contrast: LeCun-era 1998 (≈10<sup>6</sup> transistors, ≈10<sup>7</sup> training pixels) vs Krizhevsky/AlexNet 2012 (≈10<sup>9</sup> transistors, ≈10<sup>14</sup> training pixels). Drag the log-scale sliders — each step is ×10 — and see the ratios. Then check the error drop.</p>
+<div class="grid md:grid-cols-2 gap-6 mt-5">
+<div class="space-y-5 text-sm font-bold">
+<label>Transistors: 10<sup id="trExp">9</sup> <span id="trVal" class="font-mono-code text-amber-300"></span>
+<input id="trSlider" type="range" min="6" max="12" step="1" value="9" oninput="runScale()"></label>
+<label>Training pixels: 10<sup id="pxExp">14</sup> <span id="pxVal" class="font-mono-code text-amber-300"></span>
+<input id="pxSlider" type="range" min="7" max="15" step="1" value="14" oninput="runScale()"></label>
+<div class="flex flex-wrap gap-2">
+<button onclick="setScale(6,7)" class="comic-btn bg-white text-zinc-900 px-3 py-2 rounded-lg text-xs">1998 · LeCun era</button>
+<button onclick="setScale(9,14)" class="comic-btn bg-amber-300 text-zinc-900 px-3 py-2 rounded-lg text-xs">2012 · AlexNet</button>
+</div>
+<p id="scaleVerdict" class="bg-zinc-800 border-2 border-amber-300 rounded-xl p-3 font-bold text-amber-200"></p>
+</div>
+<div class="space-y-4 text-sm font-bold">
+<div>Transistors vs 1998 <span id="trRatio" class="float-right font-mono-code text-emerald-300"></span><div class="bar-track mt-1"><div id="trBar" class="bar-fill bg-emerald-400"></div></div></div>
+<div>Training pixels vs 1998 <span id="pxRatio" class="float-right font-mono-code text-sky-300"></span><div class="bar-track mt-1"><div id="pxBar" class="bar-fill bg-sky-400"></div></div></div>
+<div class="bg-zinc-800 rounded-xl border-2 border-rose-400 p-4">
+<div class="text-xs font-extrabold uppercase tracking-wider text-rose-300">ImageNet top-5 error, approx.</div>
+<div class="mt-3 space-y-3">
+<div>Best before AlexNet ≈26% <div class="bar-track mt-1"><div class="bar-fill bg-rose-400" style="width:26%"></div></div></div>
+<div>AlexNet 2012 ≈15% <div class="bar-track mt-1"><div class="bar-fill bg-emerald-400" style="width:15%"></div></div></div>
+</div>
+<p class="text-xs text-zinc-300 mt-3">≈11 points, roughly a 42% relative cut — “error halved” is the headline shorthand; these are approximate, commonly-cited top-5 figures, labelled as such. Bars are % error, so shorter is better.</p>
+</div>
+</div></div></div>
+</section>
+
+<section id="translator" class="comic-box bg-white rounded-2xl p-5 sm:p-6 overflow-x-auto">
+<h3 class="font-comic-title text-3xl">🗣️ TRANSLATOR TABLE</h3>
+<p class="text-sm font-medium text-zinc-700 mt-1">Lecture words, translated. Keep this open for the whole course.</p>
+<table class="translator w-full mt-4 text-sm">
+<thead><tr class="bg-amber-200"><th>Term</th><th>🎈 Plain English</th><th>🎓 CS meaning</th><th>⚠️ Watch out</th></tr></thead>
+<tbody>
+<tr><td><b>Deep learning</b></td><td>Many simple layers, each polishing the last one's work, tuned by examples.</td><td>Hierarchical representations learned end-to-end from data by gradient descent.</td><td>“Deep” = many layers, not deep understanding.</td></tr>
+<tr><td><b>Representation</b></td><td>How the machine writes down what it sees.</td><td>A vector of features; good ones make the next task nearly linear.</td><td>Handcrafted vs learned is the whole historical fight.</td></tr>
+<tr><td><b>Handcrafted features</b></td><td>Humans design the clues (edges, gradients, histograms).</td><td>SIFT, HoG, Haar-like features + a learned classifier on top.</td><td>Works until the world gets messy; then it plateaus.</td></tr>
+<tr><td><b>Convolution / pooling</b></td><td>Slide a small pattern-matcher everywhere; keep the strongest local hits.</td><td>Weight sharing + translation equivariance; pooling adds local invariance.</td><td>Present in Fukushima 1980 — before practical training existed.</td></tr>
+<tr><td><b>Backpropagation</b></td><td>Blame assignment: who contributed to the mistake, and by how much?</td><td>Chain rule applied through the network to get ∂Loss/∂weights.</td><td>Needs differentiable everything; vanishing gradients bite deep nets.</td></tr>
+<tr><td><b>Top-5 error</b></td><td>The right answer wasn't in the model's top five guesses.</td><td>ImageNet's headline metric in 2012; ≈26% → ≈15% (approx.).</td><td>Not accuracy, and not real-world reliability.</td></tr>
+<tr><td><b>Homogenization</b></td><td>Every field ends up using the same engine.</td><td>Same architectures (e.g. transformers/GPT-style) across vision, language, robotics.</td><td>Shared strengths — and shared failure modes.</td></tr>
+</tbody></table>
+</section>
+
+<section id="quiz" class="comic-box bg-[#fff7ed] rounded-2xl p-5 sm:p-6">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<h3 class="font-comic-title text-3xl">🎓 FINAL QUIZ</h3>
+<div class="bg-zinc-900 text-amber-300 font-mono-code text-xs px-3 py-1.5 rounded-lg">Score: <span id="quizScore">0 / 6</span></div></div>
+<div id="quizGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"></div>
+</section>
+
+<section class="comic-box bg-white rounded-2xl p-5 sm:p-6">
+<h3 class="font-comic-title text-3xl">📚 SOURCES &amp; CREDIT</h3>
+<ul class="mt-3 space-y-2 text-sm font-medium list-disc pl-5">
+<li><b>Course:</b> UW CSE 493G1 — Deep Learning, Ranjay Krishna et al., University of Washington. This comic is an original retelling of Lecture 1 for learning in public; it does not reproduce slide images or text wholesale.</li>
+<li><a class="underline font-bold text-blue-700" href="https://courses.cs.washington.edu/courses/cse493g1/26sp/schedule/lectures/Lecture%201%20-%20Introduction.pdf">Lecture 1 slides — Introduction &amp; History (PDF)</a> — primary source for the arc, dates and scale figures used here.</li>
+<li><a class="underline font-bold text-blue-700" href="https://courses.cs.washington.edu/courses/cse493g1/26sp/">CSE 493G1 course site &amp; schedule</a> — lecture list and course materials.</li>
+<li>Landmarks named in the lecture and retold here: Hubel &amp; Wiesel (Nobel 1981); Canny 1986; Lowe 1987 (and SIFT 1999); Thorpe et al. RSVP work 1996; normalized cut (Shi &amp; Malik) 1997; Viola &amp; Jones 2001; Dalal &amp; Triggs HoG 2005; Rosenblatt's Perceptron 1957; Minsky &amp; Papert 1969; Fukushima's Neocognitron 1980; Rumelhart, Hinton &amp; Williams backpropagation 1986; Hinton et al. 2006; ImageNet and Krizhevsky, Sutskever &amp; Hinton (AlexNet) 2012; DALL·E 2021; Turing Award 2018 (Bengio, Hinton, LeCun).</li>
+</ul>
+<p class="text-xs text-zinc-600 mt-4">Day 1 · CSE 493G1 Lecture 1. Approximate figures are labelled approximate (notably AlexNet top-5 error ≈26% → ≈15%, and the 10<sup>6</sup>/10<sup>7</sup> vs 10<sup>9</sup>/10<sup>14</sup> scale contrast). Dates follow the lecture's framing; some landmarks have longer prehistories than one comic can hold.</p>
+</section>
+</div></main>
+
+<footer class="max-w-6xl mx-auto px-4 pb-10 text-xs font-bold text-zinc-600 flex flex-wrap gap-3 justify-between">
+<span>👁️ CSE 493G1 Lecture 1 · Introduction &amp; History · Day 1</span><a href="../reading/" class="underline">← Back to the reading log</a>
+</footer>
+
+<script>
+let depthMode='eli5';
+const DEPTH_LABELS={eli5:'🎈 101',undergrad:'🎓 CS',adv:'🔬 PhD'};
+const EPISODES=[
+{id:1,badge:'Episode 1',title:'What Even Is Deep Learning?',subtitle:'Layers that improve from data — and a map of the neighbourhood',color:'#bae6fd',
+panels:[
+{bg:'bg-[#fef08a]',kicker:'Day 1, first definition',sfx:'LAYERS!',lines:[['Nishant','So… deep learning. Define it without buzzwords.'],['The Stack','I am a pile of simple layers. Each one turns the last layer\u2019s scribbles into slightly better scribbles — and data tunes every layer.'],['Nishant','That\u2019s it? No magic?'],['The Stack','The magic is scale. Wait for Episode 7.']],notes:{eli5:'🎈 101: Pixels → edges → corners → eyes → faces. Nobody hand-writes those steps; examples teach them.',undergrad:'🎓 CS: A deep network composes learned transformations fₙ(…f₂(f₁(x))). Training adjusts all layers jointly to minimise a loss on data.',adv:'🔬 PhD: Hierarchical representation learning: depth buys exponential expressivity for compositional functions, at the cost of non-convex optimisation.'}},
+{bg:'bg-white',kicker:'The map',sfx:'YOU ARE HERE',lines:[['The Map','AI is the continent. Machine learning is the country where systems improve from data. Deep learning is its biggest city.'],['The Map','Computer vision, NLP and robotics are neighbouring cities — and lately they all use the same roads.']],notes:{eli5:'🎈 101: AI ⊃ ML ⊃ DL. Vision, language and robots are jobs; deep learning is a tool now used for all of them.',undergrad:'🎓 CS: CV, NLP and robotics differ in inputs/outputs and inductive biases, but share the learn-from-data paradigm.',adv:'🔬 PhD: The boundaries are dissolving — multimodal models treat images, text and actions as tokens in one sequence. See homogenization, Episode 7.'}}]},
+{id:2,badge:'Episode 2',title:'543 Million Years of Seeing',subtitle:'Evolution got there first',color:'#bbf7d0',
+panels:[
+{bg:'bg-[#bbf7d0]',kicker:'The Cambrian plot twist',sfx:'EYES!',lines:[['Evolution','For billions of years, life was blind. Then, ~543 million years ago, eyes appear — and suddenly being able to see is an arms race.'],['Octopus','I built a camera eye completely separately from you vertebrates. Same design, different wiring.'],['Nishant','Convergent evolution. Good designs get rediscovered.']],notes:{eli5:'🎈 101: Vision is ancient and so useful that nature invented camera eyes more than once.',undergrad:'🎓 CS: Convergent evolution is evidence the camera-eye + hierarchy solution is near a strong optimum for seeing.',adv:'🔬 PhD: Octopus vs vertebrate retinas differ in photoreceptor orientation (blind spot or not) — same optics, different implementation details. Sound familiar, engineers?'}},
+{bg:'bg-white',kicker:'Humans copy the eye',sfx:'1545!',lines:[['Gemma Frisius','1545: poke a hole in a dark box — camera obscura — and the world paints itself, upside down, on the wall.'],['Hubel & Wiesel','And inside the brain: cells that fire for edges at specific angles, stacked into a hierarchy. Nobel Prize, 1981.'],['The Stack','Edges first, meaning later. I may have stolen that.']],notes:{eli5:'🎈 101: A camera is a fake eye; the brain reads it in layers, simple patterns first.',undergrad:'🎓 CS: Hubel & Wiesel\u2019s simple/complex cells in visual cortex motivated hierarchical, local, orientation-selective features.',adv:'🔬 PhD: Feedforward hierarchy with increasing receptive fields and invariance is now the default prior — convnets and cortical models rhyme for a reason.'}}]},
+{id:3,badge:'Episode 3',title:'Computer Vision Is Born (Optimistic)',subtitle:'A summer project, some parts, some edges — then winter',color:'#ddd6fe',
+panels:[
+{bg:'bg-[#ddd6fe]',kicker:'The founding era',sfx:'SUMMER JOB!',lines:[['Larry Roberts','1960s: I\u2019ll teach a computer to understand blocks and lines. (History will call me a father of computer vision.)'],['Papert','1966: vision is a nice summer project for a student or two.'],['Nishant','Narrator: it was not a summer project.']],notes:{eli5:'🎈 101: Early researchers wildly underestimated seeing — because humans do it without noticing the work.',undergrad:'🎓 CS: The “summer vision project” is the classic Moravec\u2019s-paradox lesson: perception is computationally hard, reasoning comparatively easy.',adv:'🔬 PhD: Underestimation came from introspection: conscious vision exposes objects, not the inverse problem of recovering them from pixels.'}},
+{bg:'bg-white',kicker:'Parts, edges, winter',sfx:'BRRR!',lines:[['1970s Vision','Recognise objects as assemblies of parts — cylinders, cones, generalised shapes.'],['Canny (1986) & Lowe (1987)','Or start lower: find the edges cleanly, group them perceptually.'],['The Winter','Meanwhile AI bet on hand-written expert systems. They broke on the messy real world. Funding froze: the second AI winter.']],notes:{eli5:'🎈 101: First try: describe objects by hand. It worked in toy worlds and froze in the real one.',undergrad:'🎓 CS: Canny edge detection and Lowe\u2019s perceptual grouping are still beautiful — but hand-specified pipelines don\u2019t scale to open-world variation.',adv:'🔬 PhD: Expert systems failed on brittleness and knowledge acquisition; vision\u2019s handcrafted era hit the same wall from the perception side.'}}]},
+{id:4,badge:'Episode 4',title:'Fast Brains, Clever Features',subtitle:'150 milliseconds and the handcrafted golden age',color:'#fbcfe8',
+panels:[
+{bg:'bg-[#fbcfe8]',kicker:'How fast is seeing?',sfx:'150ms!',lines:[['Thorpe (1996)','Flash images in an RSVP stream — people can say “animal or not?” in about 150 milliseconds.'],['Nishant','That\u2019s barely time for signals to sweep through the visual system once.'],['The Stack','Feedforward. One pass. Remember that architecture.']],notes:{eli5:'🎈 101: Your brain recognises things shockingly fast — too fast for lots of back-and-forth reasoning.',undergrad:'🎓 CS: RSVP (rapid serial visual presentation) results suggest a largely feedforward sweep suffices for coarse categorisation.',adv:'🔬 PhD: ~150 ms budgets roughly 10 ms per processing stage — a constraint that favours deep feedforward hierarchies over iterative search.'}},
+{bg:'bg-white',kicker:'The handcrafted golden age',sfx:'FEATURES!',lines:[['Normalized Cut (1997)','Group pixels into regions by graph cuts — segmentation as optimisation.'],['SIFT (1999)','Find distinctive keypoints that survive scale and rotation. Matching, solved-ish.'],['Viola & Jones (2001)','Face detection fast enough to ship — the first big commercial success.'],['Dalal & Triggs (2005)','HoG: histograms of gradients find pedestrians. Handcrafted features peak.'],['The Skeptic','Peak… meaning next comes the fall?']],notes:{eli5:'🎈 101: Humans designed clever clues; machines learned only the final decision. It worked — until it plateaued.',undergrad:'🎓 CS: Grouping (1997), matching (SIFT 1999), detection (Viola–Jones 2001), description (HoG 2005): each subfield had its handcrafted champion.',adv:'🔬 PhD: The bottleneck was representation: fixed features cap accuracy regardless of classifier, and each new task needed new human ingenuity.'}}]},
+{id:5,badge:'Episode 5',title:'The ImageNet Bet',subtitle:'Messy data beats tidy theory',color:'#fed7aa',
+panels:[
+{bg:'bg-[#fed7aa]',kicker:'The hypothesis',sfx:'MORE DATA!',lines:[['ImageNet','What if the problem isn\u2019t the algorithm — it\u2019s that our datasets are tiny and too clean?'],['ImageNet','Collect millions of messy, real-world labelled images. Let the observations be ugly; let the model sort it out.'],['Nishant','A bet that scale of data changes what methods win.']],notes:{eli5:'🎈 101: Stop polishing toy examples. Feed the machine the messy real world, in bulk.',undergrad:'🎓 CS: The ImageNet hypothesis: large, diverse, labelled data lets high-capacity models learn invariances instead of engineers encoding them.',adv:'🔬 PhD: It reframed progress as a data problem — benchmark design as research lever, with all the bias/label-noise baggage that implies.'}},
+{bg:'bg-white',kicker:'2012: the dam breaks',sfx:'ALEXNET!',lines:[['AlexNet (2012)','Krizhevsky, Sutskever & Hinton. A deep convnet, GPUs, ImageNet. Top-5 error ≈15% — against ≈26% for the best handcrafted pipeline. (Approximate figures.)'],['The Field','That\u2019s not an improvement. That\u2019s a regime change.'],['The Stack','Told you. Scale.']],notes:{eli5:'🎈 101: One result, error roughly halved, and computer vision switched teams almost overnight.',undergrad:'🎓 CS: AlexNet combined conv+pooling hierarchy, ReLU, dropout, augmentation and GPU training — old ingredients, new scale.',adv:'🔬 PhD: The margin mattered more than the win: it showed learned features beat handcrafted ones decisively once data/compute crossed a threshold.'}}]},
+{id:6,badge:'Episode 6',title:'The Other Timeline: Neural Nets',subtitle:'Invented, buried, resurrected — twice',color:'#a5f3fc',
+panels:[
+{bg:'bg-[#a5f3fc]',kicker:'Rise and fall',sfx:'XOR!',lines:[['Rosenblatt (1957)','The Perceptron! A 20×20 grid of photocells learns to recognise patterns. The press goes wild.'],['Minsky & Papert (1969)','One layer cannot even learn XOR. The maths is correct — and funding walks away.'],['Nishant','A true result, read as a death sentence.']],notes:{eli5:'🎈 101: The first learning machine worked, hit a real limit, and got abandoned instead of upgraded.',undergrad:'🎓 CS: A single-layer perceptron is a linear classifier; XOR is not linearly separable. Multilayer nets fix it — if you can train them.',adv:'🔬 PhD: The 1969 critique targeted single-layer nets, but its chilling effect generalised. Credit assignment was the missing piece.'}},
+{bg:'bg-white',kicker:'The pieces return',sfx:'BACKPROP!',lines:[['Fukushima (1980)','Neocognitron: convolution + pooling, inspired by visual cortex. (No practical training method yet.)'],['Rumelhart, Hinton & Williams (1986)','Backpropagation: blame flows backwards, every layer learns.'],['2000s','Hinton and others (2006 onward) show deep nets can be trained well. “Deep learning” gets its name and its momentum.']],notes:{eli5:'🎈 101: Architecture (1980) + training method (1986) + patience (2000s) = the stack finally learns.',undergrad:'🎓 CS: Backprop is the chain rule organised for layers; it made multilayer perceptrons and convnets trainable end-to-end.',adv:'🔬 PhD: Vanishing gradients, poor initialisation and tiny datasets kept depth impractical until ReLUs, better init, GPUs and big data arrived together.'}}]},
+{id:7,badge:'Episode 7',title:'Scale Changes Everything',subtitle:'1998 vs 2012, then everywhere at once',color:'#fef08a',
+panels:[
+{bg:'bg-[#fef08a]',kicker:'The calculator episode',sfx:'×10⁷!',lines:[['1998 (LeCun era)','≈10⁶ transistors, ≈10⁷ training pixels. Convnet reads handwritten digits beautifully — and that\u2019s the ceiling.'],['2012 (Krizhevsky)','≈10⁹ transistors, ≈10¹⁴ training pixels. Same family of idea, seven orders of magnitude more pixels.'],['Nishant','Try it in Lab 2. The ratios are rude.']],notes:{eli5:'🎈 101: The idea didn\u2019t change nearly as much as the fuel supply did.',undergrad:'🎓 CS: Compute ×1000 and training pixels ×10⁷ between the two eras — scaling turned a niche method into the default.',adv:'🔬 PhD: This is the bitter-lesson pattern: general methods that scale with compute/data beat cleverness that doesn\u2019t.'}},
+{bg:'bg-white',kicker:'Homogenization & everywhere',sfx:'SAME ENGINE!',lines:[['The Map','Vision, language, robotics — increasingly the same architectures. GPT-style models read text; cousins read images.'],['DALL·E (2021)','Deep learning stops only recognising and starts generating: text in, image out.'],['Stockholm (2018)','Turing Award to Bengio, Hinton and LeCun. The winter survivors get the medal.']],notes:{eli5:'🎈 101: One engine for everything, now generating as well as recognising — and officially recognised.',undergrad:'🎓 CS: Homogenization: shared architectures transfer across modalities and tasks, concentrating both progress and risk.',adv:'🔬 PhD: Generative models invert the pipeline — learning p(x) or p(x|text) instead of p(y|x) — with the same scale playbook.'}}]},
+{id:8,badge:'Episode 8',title:'The Fine Print',subtitle:'Harms, limits, and what this course owes you',color:'#fecaca',
+panels:[
+{bg:'bg-[#fecaca]',kicker:'The Skeptic\u2019s episode',sfx:'CAREFUL!',lines:[['The Skeptic','Trained on messy human data means trained on human bias. Face systems that fail unevenly, datasets scraped without consent, confident nonsense.'],['The Stack','I optimise what you measure. Measure the wrong thing and I\u2019ll do it brilliantly.'],['Nishant','Powerful ≠ trustworthy. Noted for every later lecture.']],notes:{eli5:'🎈 101: The model learns from our data — including our unfairness and our blind spots.',undergrad:'🎓 CS: Dataset bias, label noise, distribution shift and shortcut features are engineering problems, not footnotes.',adv:'🔬 PhD: Benchmark accuracy is a proxy; deployment demands calibration, robustness and harm analysis the leaderboard never asked for.'}},
+{bg:'bg-white',kicker:'Day 1 verdict',sfx:'DAY 1 ✓',lines:[['Nishant','543 million years of eyes, 500 years of cameras, 60 years of neural nets — and the winning recipe was layers + data + compute.'],['The Stack','Tomorrow we open me up. Bring linear algebra.']],notes:{eli5:'🎈 101: Deep learning = hierarchical layers improving from data, unlocked by scale.',undergrad:'🎓 CS: History\u2019s lesson: representations are the battleground; learning them beat handcrafting them once data/compute sufficed.',adv:'🔬 PhD: Open threads: sample efficiency, robustness, interpretability, and whether scale alone keeps paying. That\u2019s the course.'}}]}
+];
+const ERAS=[
+{id:'evolution',label:'🦠 Evolution',years:'~543M years ago →',title:'Eyes evolve',body:'Camera eyes arise and converge: octopus and vertebrate designs rhyme. The brain reads the image hierarchically — edges and orientations first (Hubel & Wiesel, Nobel 1981).',verdict:'Knowledge source: natural selection. Lesson: hierarchy works.'},
+{id:'optics',label:'📦 Optics',years:'1545 →',title:'Camera obscura',body:'Gemma Frisius describes the dark-box camera in 1545: light through a pinhole paints an inverted image. We can capture the world long before we can interpret it.',verdict:'Knowledge source: physics. Lesson: sensing ≠ understanding.'},
+{id:'handcrafted',label:'✋ Handcrafted CV',years:'1960s–2005',title:'Humans design the features',body:'Roberts founds CV; Papert\u2019s “summer project” humbles everyone. Parts-based models (1970s), Canny edges (1986), Lowe grouping (1987), normalized cut (1997), SIFT (1999), Viola–Jones faces (2001), HoG (2005).',verdict:'Knowledge source: the engineer. Lesson: brilliant, brittle, plateaus.'},
+{id:'neural',label:'🧠 Neural winters',years:'1957–2006',title:'Invented, buried, resurrected',body:'Perceptron (1957, 20×20 photocells) → Minsky & Papert XOR critique (1969) → Neocognitron conv+pooling (1980) → backprop (1986) → deep learning revives (Hinton et al., 2006). Expert-systems winter in parallel.',verdict:'Knowledge source: data — but not enough of it yet.'},
+{id:'imagenet',label:'🏆 ImageNet era',years:'2009–2012',title:'Messy data, regime change',body:'ImageNet bets on millions of messy labelled images. AlexNet (2012) drops top-5 error from ≈26% to ≈15% (approx.) and the field flips to learned features.',verdict:'Knowledge source: data at scale. Lesson: benchmarks steer fields.'},
+{id:'everywhere',label:'🌍 Everywhere',years:'2018 → today',title:'Homogenization & generation',body:'Turing Award 2018 (Bengio, Hinton, LeCun). Same architectures across vision/language/robotics; DALL·E (2021) generates images from text. Harms and limits now central.',verdict:'Knowledge source: web-scale data. Lesson: shared engine, shared risks.'}
+];
+const QUIZ=[
+{q:'Deep learning, in one line, is…',options:['Hand-written rules for seeing','Hierarchical layers whose representations improve from data','A bigger expert system','Only for language models'],answer:1,why:'Layers compose simple features into complex ones, tuned end-to-end by data.'},
+{q:'Why is the octopus eye in a deep-learning lecture?',options:['Octopuses use GPUs','Convergent evolution: camera eyes + hierarchy are a strong design, found twice','It has 20×20 photocells','It proves XOR is learnable'],answer:1,why:'Independent invention of the same solution is evidence the design is near-optimal.'},
+{q:'What did Minsky & Papert (1969) actually show?',options:['Neural nets can never work','A single-layer perceptron cannot learn XOR','Backpropagation is impossible','Edges are useless'],answer:1,why:'True for one layer — but read as a verdict on all neural nets, chilling funding.'},
+{q:'Viola–Jones (2001) matters because it was…',options:['The first generative model','Face detection fast/reliable enough for real commercial use','Trained on ImageNet','A transformer'],answer:1,why:'Handcrafted features + cascade = the first big commercial CV success.'},
+{q:'AlexNet\u2019s 2012 result (approx. top-5 error) was…',options:['26% → 25%','≈26% → ≈15%, a regime change','15% → 26%','0% error'],answer:1,why:'Approximate, commonly-cited figures: roughly halving the error flipped the field.'},
+{q:'1998 → 2012 scale contrast in the lecture is about…',options:['Same data, better maths only','10⁶→10⁹ transistors and 10⁷→10¹⁴ training pixels','Fewer pixels, more rules','Expert systems returning'],answer:1,why:'Compute ×1000, training pixels ×10⁷ — scale unlocked an old idea. See Lab 2.'}
+];
+function visibleDepths(){return depthMode==='all'?['eli5','undergrad','adv']:[depthMode];}
+function renderEpisodes(){
+ document.getElementById('episodes').innerHTML=EPISODES.map(ep=>`
+ <section class="comic-box bg-white rounded-2xl p-5 sm:p-6">
+  <span class="narrator-box rounded" style="background:${ep.color}">${ep.badge.toUpperCase()}</span>
+  <h2 class="font-comic-title text-4xl mt-3">${ep.title}</h2>
+  <p class="font-bold text-zinc-600">${ep.subtitle}</p>
+  <div class="grid lg:grid-cols-2 gap-5 mt-5">${ep.panels.map(p=>`
+   <article class="comic-box-sm ${p.bg} rounded-xl p-4 space-y-3">
+    <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold uppercase tracking-wider">${p.kicker}</span><span class="sfx-badge animate-sfx bg-red-500 text-white px-2 py-0.5 text-sm">${p.sfx}</span></div>
+    ${p.lines.map(l=>`<div class="speech-bubble"><span class="text-[#6d28d9]">${l[0]}:</span> ${l[1]}</div>`).join('')}
+    ${visibleDepths().map(d=>`<p class="depth-note bg-white/85">${p.notes[d]}</p>`).join('')}
+   </article>`).join('')}</div>
+ </section>`).join('');
+}
+function setDepthMode(mode){depthMode=mode;const map={eli5:'depthBtnEli5',undergrad:'depthBtnUndergrad',adv:'depthBtnAdv',all:'depthBtnAll'};Object.entries(map).forEach(([m,id])=>{document.getElementById(id).className='px-2.5 py-1 rounded-lg text-xs font-extrabold transition '+(m===mode?'bg-amber-300 text-zinc-900':'text-zinc-300 hover:text-white');});renderEpisodes();}
+let activeEra='imagenet';
+function renderEras(){
+ document.getElementById('eraButtons').innerHTML=ERAS.map(e=>`<button onclick="setEra('${e.id}')" class="comic-btn px-3 py-2 rounded-lg text-xs font-extrabold ${e.id===activeEra?'bg-amber-300 text-zinc-900':'bg-zinc-800 text-white'}">${e.label}</button>`).join('');
+ const e=ERAS.find(x=>x.id===activeEra);
+ document.getElementById('eraCard').innerHTML=`<div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">${e.years}</div><h4 class="font-comic-title text-3xl mt-1">${e.title}</h4><p class="text-sm text-zinc-200 mt-2 leading-relaxed">${e.body}</p><p class="mt-3 font-bold text-emerald-300 text-sm">⚖️ ${e.verdict}</p>`;
+}
+function setEra(id){activeEra=id;renderEras();}
+function fmtPow(exp){const names={6:'1 million',7:'10 million',8:'100 million',9:'1 billion',10:'10 billion',11:'100 billion',12:'1 trillion',13:'10 trillion',14:'100 trillion',15:'1 quadrillion'};return names[exp]||('10^'+exp);}
+function fmtRatio(expDiff){if(expDiff===0)return '×1 (1998 level)';const names={1:'10×',2:'100×',3:'1,000×',4:'10,000×',5:'100,000×',6:'1 million×',7:'10 million×',8:'100 million×'};return '×10^'+expDiff+' ('+(names[expDiff]||'')+')';}
+function runScale(){
+ const tr=+document.getElementById('trSlider').value, px=+document.getElementById('pxSlider').value;
+ document.getElementById('trExp').textContent=tr;document.getElementById('pxExp').textContent=px;
+ document.getElementById('trVal').textContent='= '+fmtPow(tr);
+ document.getElementById('pxVal').textContent='= '+fmtPow(px);
+ document.getElementById('trRatio').textContent=fmtRatio(tr-6);
+ document.getElementById('pxRatio').textContent=fmtRatio(px-7);
+ document.getElementById('trBar').style.width=((tr-6)/6*100)+'%';
+ document.getElementById('pxBar').style.width=((px-7)/8*100)+'%';
+ let v;
+ if(tr===6&&px===7)v='📟 1998: digits on cheques, yes. Open-world vision, no. The idea is right; the fuel tank is empty.';
+ else if(tr===9&&px===14)v='🏆 2012 AlexNet settings: ×1,000 transistors and ×10⁷ training pixels vs 1998. Error ≈26% → ≈15% (approx.). Regime change.';
+ else if(px>=12&&tr>=9)v='🚀 Beyond AlexNet scale — this is the modern playbook: keep feeding the stack.';
+ else v='🧪 Between eras: notice pixels grew far faster than transistors. Data was the bigger unlock.';
+ document.getElementById('scaleVerdict').textContent=v;
+}
+function setScale(tr,px){document.getElementById('trSlider').value=tr;document.getElementById('pxSlider').value=px;runScale();}
+const quizAnswers={};
+function renderQuiz(){let score=0;document.getElementById('quizGrid').innerHTML=QUIZ.map((q,qi)=>{const picked=quizAnswers[qi];if(picked===q.answer)score++;return `<div class="comic-box-sm bg-amber-50 rounded-xl p-4 space-y-2"><p class="font-extrabold">${qi+1}. ${q.q}</p>${q.options.map((o,oi)=>{let cls='bg-white hover:bg-amber-100';if(picked!==undefined&&oi===q.answer)cls='bg-emerald-300';else if(picked===oi)cls='bg-rose-300';return `<button onclick="answerQuiz(${qi},${oi})" class="block w-full text-left border-2 border-zinc-900 rounded-lg px-3 py-2 text-sm font-bold ${cls}">${o}</button>`;}).join('')}${picked!==undefined?`<p class="text-sm font-medium">${picked===q.answer?'✅':'❌'} ${q.why}</p>`:''}</div>`;}).join('');document.getElementById('quizScore').textContent=`${score} / ${QUIZ.length}`;}
+function answerQuiz(qi,oi){quizAnswers[qi]=oi;renderQuiz();}
+renderEpisodes();renderEras();renderQuiz();runScale();
+</script>
+</body></html>
