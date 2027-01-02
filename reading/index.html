@@ -136,240 +136,441 @@
   -->
   <script type="application/json" id="reading-data">
   {
-    "entries": [
-      {
-        "date": "2026-12-31",
-        "title": "Day 20 — How Predicting the Next Word Built ChatGPT",
-        "url": "https://iamnishantrai.github.io/how-predicting-the-next-word-built-chatgpt/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 20 — how ChatGPT does tasks it was never trained to do. Based on UW CSE 493G1 Lecture 14 (Foundation Models – Language), Prof. Ranjay Krishna with Amita Kamath: fill-in-the-blank pretraining, ELMo contextual embeddings, BERT MLM 15% + NSP and GLUE/SWAG/SQuAD results, GPT causal masking, T5 text-to-text, GPT-3 scale (175B vs 340M, ~300B vs 3.3B tokens) and in-context learning, scaling laws and the Bitter Lesson, chain-of-thought, self-consistency, instruction tuning (FLAN) with RLHF named for later lectures. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 20", "Language Models", "BERT", "GPT", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-30",
-        "title": "Day 19 — Labels Are Expensive: Learning from Unlabelled Images",
-        "url": "https://iamnishantrai.github.io/labels-are-expensive-learning-from-unlabelled-images/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 19 — how AI learns from a billion unlabelled photos. Based on UW CSE 493G1 Lecture 13 (Self-Supervised Learning), Prof. Ranjay Krishna: annotation cost ($58k ImageNet, $41.7M per billion), pretext tasks (rotation, jigsaw, inpainting, colourisation, video tracking emerges), contrastive learning and InfoNCE, SimCLR projection head and large batches, MoCo queue/momentum (256 vs 8192), DINO self-distillation without negatives, CPC sequence contrast, CLIP outlook. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 19", "Self-Supervised Learning", "Contrastive Learning", "SimCLR", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-30",
-        "title": "Day 18 — CS Research 101: Flip the Bit (bonus)",
-        "url": "https://iamnishantrai.github.io/beyond-one-label-detection-segmentation/#day18-appendix",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Zixian Ma",
-        "note": "Deep Learning from Scratch, Day 18 bonus appendix on the Day 17 comic. Based on the UW CSE 493G1 CS Research recitation by Zixian Ma (adapted from Michael Bernstein CS 197, as credited): research as a fundamental new idea, bit flips (Engelbart, deep learning, Ubifit, BERT, ViT exercise), literature search and design axes, introduction architecture (motivation, set up the bit, flip, instantiate), one idea per paper, evaluation and implications.",
-        "tags": ["Deep Learning from Scratch", "Day 18", "Bonus", "Research", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-29",
-        "title": "Day 17 — Beyond One Label: Detection, Segmentation, Structure",
-        "url": "https://iamnishantrai.github.io/beyond-one-label-detection-segmentation/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 17 — how a car draws a box around every pedestrian. Based on UW CSE 493G1 Lecture 12 (Structured Prediction), Prof. Ranjay Krishna: semantic segmentation and fully convolutional nets, unpooling and transposed convolution, classification+localization multitask loss, Selective Search proposals, R-CNN to Fast/Faster R-CNN, RoI Pool vs Align, RPN anchors, YOLO/SSD single-stage, Mask R-CNN 28x28 instance masks, dense captioning/scene graphs/3D outlook. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 17", "Object Detection", "Segmentation", "Mask R-CNN", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-28",
-        "title": "Day 16 — After ResNet: The Architecture Zoo, Organised",
-        "url": "https://iamnishantrai.github.io/after-resnet-the-architecture-zoo/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 16 — why 100 layers can learn when 20 could not. Based on UW CSE 493G1 Lecture 11 (Modern Architectures), Prof. Ranjay Krishna: AlexNet 2012, ZFNet, VGG 3x3 stacks 27C2 vs 49C2 and 138M params, GoogLeNet Inception 1x1 bottlenecks 5M params, ResNet degradation and H(x)=F(x)+x to 152 layers 3.6% top-5, SENet, ViT vs ResNet data scaling, Wide/ResNeXt/DenseNet/MobileNet/NAS/EfficientNet. Day 15 Who's Who bonus appended to Day 14. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 16", "ResNet", "Architectures", "AlexNet", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-28",
-        "title": "Day 15 — Who's Who in Deep Learning (bonus)",
-        "url": "https://iamnishantrai.github.io/attention-is-a-lookup-you-can-differentiate/#day15-appendix",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 15 bonus — Who's Who recitation appendix to Day 14: Rosenblatt/Minsky, Hinton/LeCun/Bengio, Schmidhuber, Fei-Fei Li/ImageNet, AlexNet team, corporate era, Gebru, DeepMind/OpenAI, vision-to-NLP transfer. Day 16 lecture same day zero-empty-days.",
-        "tags": ["Deep Learning from Scratch", "Day 15", "Bonus", "History", "People"]
-      },
-      {
-        "date": "2026-12-27",
-        "title": "Day 14 — Attention Is a Lookup You Can Differentiate",
-        "url": "https://iamnishantrai.github.io/attention-is-a-lookup-you-can-differentiate/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 14 — bottleneck attention removed. Based on UW CSE 493G1 Lecture 10 (Attention and Transformers), Prof. Ranjay Krishna: captioning/translation attention (Xu 2015, Bahdanau 2015, Burns 2018), e=q.k/sqrt(D), Q/K/V, self-attention permutation invariance, positional encoding, causal masking, multi-head, Transformer blocks (Vaswani 2017 N=6 width 512, SwiGLU), ViT 16x16, scaling 65M-175B, N^2 bill. Days 12-13 bonus/midterm. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 14", "Attention", "Transformers", "Self-Attention", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-27",
-        "title": "Day 12 — Exam Review: Block A in One Page (bonus)",
-        "url": "https://iamnishantrai.github.io/memory-before-attention-rnns-lstms/#day12-appendix",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 12 bonus — Exam Review appendix to Day 11, concepts only, no exam content. Day 13 midterm no new lecture; Day 14 same day zero-empty-days.",
-        "tags": ["Deep Learning from Scratch", "Day 12", "Bonus", "Exam Review", "Recap"]
-      },
-      {
-        "date": "2026-12-26",
-        "title": "Day 11 — Memory Before Attention: RNNs and LSTMs",
-        "url": "https://iamnishantrai.github.io/memory-before-attention-rnns-lstms/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 11 — how sequences got memory before attention. Based on UW CSE 493G1 Lecture 8 (RNNs and LSTMs), Prof. Ranjay Krishna: hidden state h_t=f_W(h_{t-1},x_t) with shared weights, many-to-one/one-to-many/seq2seq shapes, character language models (hello, sampling feedback, BPTT/truncated BPTT, min-char-rnn), image captioning (CNN v + W_ih, START/straw hat/END, neuraltalk2), multilayer RNNs, vanishing/exploding gradients (W_hh^T singular values, clipping), LSTM i/f/o/g gates and c_t=f*c_{t-1}+i*g, GRU, interpretable cells. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 11", "RNN", "LSTM", "Sequences", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-25",
-        "title": "Day 10 — Tokens, Not Words: How AI Actually Reads",
-        "url": "https://iamnishantrai.github.io/tokens-not-words-how-ai-reads/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 10 — why a vision course stops for language. Based on UW CSE 493G1 Lecture 7 (Language & Tokenization), Prof. Ranjay Krishna: one-hot blindness (hotel vs motel), distributional semantics, embeddings, Word2Vec skip-gram/CBOW + negative sampling, co-occurrence/SVD, GloVe analogies, polysemy, Zipf, and subword BPE tokenization (run vs space-run vs Run; strawberry r-counting as our illustration). 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 10", "Tokenization", "Embeddings", "Word2Vec", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-25",
-        "title": "Day 9 — Vectorise or Wait: Loops vs Matrix Multiplies (bonus)",
-        "url": "https://iamnishantrai.github.io/why-convolutions-won-vision/#day9-appendix",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 9 bonus — recitation appendix on the Day 7 comic (no separate article): convolution output-size arithmetic with stride/padding, SIMD vectorization, and L1 distance naive (221us) vs vectorized broadcasting (90us). Based on the UW CSE 493G1 CNNs + Vectorization recitation.",
-        "tags": ["Deep Learning from Scratch", "Day 9", "Bonus", "Vectorization", "CNNs"]
-      },
-      {
-        "date": "2026-12-24",
-        "title": "Day 8 — The Plumbing That Makes Deep Nets Trainable",
-        "url": "https://iamnishantrai.github.io/the-plumbing-that-makes-deep-nets-trainable/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 8 — activations, normalization and optimizers, the plumbing under every architecture. Based on UW CSE 493G1 Lecture 6 (Activations, Normalizations, Optimizers), Prof. Ranjay Krishna: sigmoid's three problems, ReLU family to GELU, BatchNorm vs LayerNorm, SGD's three problems, momentum/AdaGrad/RMSProp/Adam, AdamW default. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 8", "Activations", "BatchNorm", "Optimizers", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-23",
-        "title": "Day 7 — Why Convolutions Won Vision",
-        "url": "https://iamnishantrai.github.io/why-convolutions-won-vision/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 7 — why sliding a small learned template across an image took over vision. Based on UW CSE 493G1 Lecture 5 (Convolutional Neural Networks), Prof. Ranjay Krishna: vector backprop and implicit Jacobians (~256 GB warning), fully connected layers destroying spatial structure (3072), sliding 5x5x3 filters and activation maps (28x28x6), stride/padding arithmetic, 760-parameter worked example, 1x1 convolutions, receptive fields and weight sharing, max pooling, 2012-2016 architecture pattern. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 7", "Convolutional networks", "CNN", "Computer vision", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-23",
-        "title": "Day 6 — Backprop by Hand (bonus)",
-        "url": "https://iamnishantrai.github.io/the-chain-rule-is-the-whole-trick/#day6-appendix",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 6 — recitation day (Backpropagation), so a bonus appendix to the Day 5 comic instead of a new cross-post: chain rule by hand, autograd frameworks (PyTorch, JAX, TensorFlow), and extra reading (3Blue1Brown, Artem Kirsanov).",
-        "tags": ["Deep Learning from Scratch", "Day 6", "Backpropagation", "Chain rule", "Autograd", "Bonus"]
-      },
-      {
-              "date": "2026-12-22",
-              "title": "Day 5 \u2014 The Chain Rule Is the Whole Trick",
-              "url": "https://iamnishantrai.github.io/the-chain-rule-is-the-whole-trick/",
-              "source": "UW CSE 493G1 \u2014 Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-              "note": "Deep Learning from Scratch, Day 5 \u2014 how a network with millions of knobs knows which way to turn each one. Based on UW CSE 493G1 Lecture 4 (Neural Networks and Backpropagation), Prof. Ranjay Krishna: random search 15.5% vs ~99.7%, numeric vs analytic gradients, SGD minibatches, linear ceiling and hand-designed features (HoG, bag of visual words), s = W2 max(0, W1x) with 100 shared templates, computational graphs, backprop as upstream \u00d7 local with gate patterns. 101 to PhD comic, 2 labs, quiz.",
-              "tags": [
-                      "Deep Learning from Scratch",
-                      "Day 5",
-                      "Neural networks",
-                      "Backpropagation",
-                      "Chain rule",
-                      "Visual explainer"
-              ]
-      },
-      {
-        "date": "2026-12-21",
-        "title": "Day 4 — Downhill, Carefully: Gradient Descent and Not Overfitting",
-        "url": "https://iamnishantrai.github.io/downhill-carefully-not-overfitting/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 4 — why AI gets worse the longer you train it. Based on UW CSE 493G1 Lecture 3 (Loss Functions; schedule: Regularization and Optimization), Prof. Ranjay Krishna: SVM hinge loss worked example (avg 5.27), W vs 2W, regularisation and preferring simple models over fitting noise, softmax cross-entropy (init log C ≈ 2.3), labelled gradient-descent preview. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 4", "Loss functions", "Regularisation", "Overfitting", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-20",
-        "title": "Day 3 — Broadcasting: The Trick That Silently Breaks Shapes (bonus)",
-        "url": "https://iamnishantrai.github.io/a-picture-is-just-numbers/#day3-appendix",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 3 — recitation day (Broadcasting + Matrix Calculus), so a bonus appendix to the Day 2 comic instead of a new cross-post: right-aligned shape rules, the silent row/column trap, why XW+b works on a batch, and reuse-forward = sum-backward for gradients. Recitation slides link was unreachable; rules follow standard NumPy definitions.",
-        "tags": ["Deep Learning from Scratch", "Day 3", "Broadcasting", "Matrix calculus", "NumPy", "Bonus"]
-      },
-      {
-        "date": "2026-12-19",
-        "title": "Day 2 — A Picture Is Just Numbers",
-        "url": "https://iamnishantrai.github.io/a-picture-is-just-numbers/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 2 — learning deep learning in public, one deck a day. Based on UW CSE 493G1 Lecture 2 (Image Classification with Linear Classifiers), Prof. Ranjay Krishna: the semantic gap, kNN and the curse of dimensionality, linear classifier Wx+b as algebra/templates/geometry, labelled preview of SVM hinge vs softmax loss, and where straight lines break. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Deep Learning from Scratch", "Day 2", "Linear classifiers", "Computer vision", "kNN", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-18",
-        "title": "Day 1 — How Vision Invented Intelligence",
-        "url": "https://iamnishantrai.github.io/how-vision-invented-intelligence/",
-        "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
-        "note": "Deep Learning from Scratch, Day 1 — learning deep learning in public, one deck a day. Based on UW CSE 493G1 Lecture 1 (Introduction & History), Prof. Ranjay Krishna: from the Cambrian explosion of vision to Rosenblatt's perceptron, Minsky & Papert, backpropagation, LeNet, ImageNet and AlexNet 2012 — why data, compute and scale changed everything. 101 to PhD comic.",
-        "tags": ["Deep Learning from Scratch", "Day 1", "Deep learning history", "Computer vision", "AlexNet", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-18",
-        "title": "Mistral 5: The 95B Model That Fits on One GPU",
-        "url": "https://iamnishantrai.github.io/mistral-5/",
-        "source": "iamnishantrai.github.io",
-        "note": "From Mistral + NVIDIA's 17 Dec 2026 preview: Mistral 5 Nano (95B total, 7B active, single Hopper GPU) and Flash (422B/24B, 40.4 AA Index, Mistral-reported), mixture-of-experts economics, $0.105-0.21/M preview pricing, modified-MIT license with model-hosting/$1B-revenue caveat, sovereign cyber-defense pitch. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Mistral", "NVIDIA", "MoE", "Open weights", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-17",
-        "title": "Gemini Live Duplex: The AI That Listens While It Talks",
-        "url": "https://iamnishantrai.github.io/gemini-live-duplex/",
-        "source": "iamnishantrai.github.io",
-        "note": "From Google's 16 Dec 2026 Gemini Live 1 + Gemini Live Duplex 1 release: full-duplex see-listen-talk at once, backchannels vs barge-in, $0.09/min session billing through silence, 88.4% Full-Duplex-Bench (Google-reported), consent and SynthID. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Gemini", "Google DeepMind", "Voice AI", "Full-duplex", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-16",
-        "title": "Decision Models: The AI That Stopped Writing",
-        "url": "https://iamnishantrai.github.io/decision-models/",
-        "source": "iamnishantrai.github.io",
-        "note": "From the 15 Dec 2026 Google Gemini Decision 2 and NVIDIA Nemotron 3.5 Decision releases: why agents need probabilities instead of paragraphs, one forward pass vs token-by-token writing, calibration, cost-based thresholds, open vs closed judges, and failure modes. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["Decision models", "Gemini", "NVIDIA", "AI agents", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-15",
-        "title": "Skydive: Your Computer at the Speed of Thought",
-        "url": "https://iamnishantrai.github.io/skydive/",
-        "source": "iamnishantrai.github.io",
-        "note": "From OpenAI's Dec 14 Skydive announcement: control your Mac by speaking or typing, real-time screen perception vs the screenshot loop, GUI grounding (pixels to click coordinates), latency budgets and the 10x claim, interrupt/override safety, and prompt-injection-on-screen risk. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["OpenAI", "Skydive", "Computer use", "AI agents", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-14",
-        "title": "DeepSeek Flash: The Cheap Agent",
-        "url": "https://iamnishantrai.github.io/deepseek-flash/",
-        "source": "iamnishantrai.github.io",
-        "note": "From the Dec 14 DeepSeek-V4.1-Flash-1214 news: parallel tool calls, computer use, MIT weights, same $0.15/$0.60 off-peak price — how MoE makes Flash cheap, Nvidia+Ascend training, benchmarks with skepticism. 101 to PhD comic, 2 labs, quiz.",
-        "tags": ["DeepSeek", "MoE", "AI agents", "Open weights", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-13",
-        "title": "GPT-6.3 Astra: The Model That Can Hear",
-        "url": "https://iamnishantrai.github.io/gpt-astra/",
-        "source": "iamnishantrai.github.io",
-        "note": "From the Dec 11 CNBC/OpenAI news: native audio/video tokens, persistent agents, how GPT works underneath, benchmarks with skepticism — 101 to PhD comic with 2 labs and a quiz.",
-        "tags": ["GPT", "OpenAI", "LLMs", "AI agents", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-12",
-        "title": "CPU vs GPU: The Great Parallelism War",
-        "url": "https://iamnishantrai.github.io/cpu-vs-gpu/",
-        "source": "iamnishantrai.github.io",
-        "note": "My comic from first principles to PhD level: why CPUs and GPUs exist, how graphics invented the GPU, and how AI turned it into the engine of modern computing.",
-        "tags": ["CPU", "GPU", "AI hardware", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-12",
-        "title": "How Netflix Works — A Comic Guide",
-        "url": "https://iamnishantrai.github.io/how-netflix-works/",
-        "source": "iamnishantrai.github.io",
-        "note": "My comic-style guide to what happens behind the scenes when you press play, from requests and recommendations to streaming at global scale.",
-        "tags": ["Distributed systems", "Streaming", "Visual explainer"]
-      },
-      {
-        "date": "2026-12-12",
-        "title": "How LLMs Work: Prompt to Final Answer",
-        "url": "https://iamnishantrai.github.io/prompt-to-answer/",
-        "source": "iamnishantrai.github.io",
-        "note": "My interactive comic that follows a prompt through tokenization, attention, generation, and the final answer.",
-        "tags": ["LLMs", "Transformers", "Visual explainer"]
-      }
-    ]
-  }
+  "entries": [
+    {
+      "date": "2027-01-01",
+      "title": "Day 22 — One Model for Pixels and Words",
+      "url": "https://iamnishantrai.github.io/one-model-for-pixels-and-words/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 22 — how AI finds one photo from a sentence describing it. Based on UW CSE 493G1 Lecture 15 (Foundation Models – Multimodal), Prof. Ranjay Krishna with Amita Kamath: foundation models defined, CLIP image–text contrastive learning on ~400M scraped pairs, zero-shot classification and prompt ensembling, CLIP limits (batch size, compositionality, similarity-only output, CoCa), LLaVA visual instruction tuning, Flamingo interleaved data, Molmo/PixMo quality over quantity and pointing, visual programming, SAM appendix, open problems. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 22",
+        "Multimodal",
+        "CLIP",
+        "Foundation Models",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "title": "Day 21 — Physics-Informed ML: When the Loss Knows Physics (bonus)",
+      "url": "https://iamnishantrai.github.io/how-predicting-the-next-word-built-chatgpt/#day21-appendix",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 21 bonus appendix on the Day 20 comic. Based on the UW CSE 493G1 Physics-Informed Machine Learning recitation: PDEs and classical solvers, PINNs (Raissi et al. 2019) and their failure modes, Fourier Neural Operators and resolution invariance, PINO physics-informed operators, cardiac/seismic applications and frontiers.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 21",
+        "Bonus",
+        "Physics-Informed ML",
+        "PINNs",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "title": "Day 20 — How Predicting the Next Word Built ChatGPT",
+      "url": "https://iamnishantrai.github.io/how-predicting-the-next-word-built-chatgpt/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 20 — how ChatGPT does tasks it was never trained to do. Based on UW CSE 493G1 Lecture 14 (Foundation Models – Language), Prof. Ranjay Krishna with Amita Kamath: fill-in-the-blank pretraining, ELMo contextual embeddings, BERT MLM 15% + NSP and GLUE/SWAG/SQuAD results, GPT causal masking, T5 text-to-text, GPT-3 scale (175B vs 340M, ~300B vs 3.3B tokens) and in-context learning, scaling laws and the Bitter Lesson, chain-of-thought, self-consistency, instruction tuning (FLAN) with RLHF named for later lectures. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 20",
+        "Language Models",
+        "BERT",
+        "GPT",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Day 19 — Labels Are Expensive: Learning from Unlabelled Images",
+      "url": "https://iamnishantrai.github.io/labels-are-expensive-learning-from-unlabelled-images/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 19 — how AI learns from a billion unlabelled photos. Based on UW CSE 493G1 Lecture 13 (Self-Supervised Learning), Prof. Ranjay Krishna: annotation cost ($58k ImageNet, $41.7M per billion), pretext tasks (rotation, jigsaw, inpainting, colourisation, video tracking emerges), contrastive learning and InfoNCE, SimCLR projection head and large batches, MoCo queue/momentum (256 vs 8192), DINO self-distillation without negatives, CPC sequence contrast, CLIP outlook. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 19",
+        "Self-Supervised Learning",
+        "Contrastive Learning",
+        "SimCLR",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Day 18 — CS Research 101: Flip the Bit (bonus)",
+      "url": "https://iamnishantrai.github.io/beyond-one-label-detection-segmentation/#day18-appendix",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Zixian Ma",
+      "note": "Deep Learning from Scratch, Day 18 bonus appendix on the Day 17 comic. Based on the UW CSE 493G1 CS Research recitation by Zixian Ma (adapted from Michael Bernstein CS 197, as credited): research as a fundamental new idea, bit flips (Engelbart, deep learning, Ubifit, BERT, ViT exercise), literature search and design axes, introduction architecture (motivation, set up the bit, flip, instantiate), one idea per paper, evaluation and implications.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 18",
+        "Bonus",
+        "Research",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "title": "Day 17 — Beyond One Label: Detection, Segmentation, Structure",
+      "url": "https://iamnishantrai.github.io/beyond-one-label-detection-segmentation/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 17 — how a car draws a box around every pedestrian. Based on UW CSE 493G1 Lecture 12 (Structured Prediction), Prof. Ranjay Krishna: semantic segmentation and fully convolutional nets, unpooling and transposed convolution, classification+localization multitask loss, Selective Search proposals, R-CNN to Fast/Faster R-CNN, RoI Pool vs Align, RPN anchors, YOLO/SSD single-stage, Mask R-CNN 28x28 instance masks, dense captioning/scene graphs/3D outlook. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 17",
+        "Object Detection",
+        "Segmentation",
+        "Mask R-CNN",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "title": "Day 16 — After ResNet: The Architecture Zoo, Organised",
+      "url": "https://iamnishantrai.github.io/after-resnet-the-architecture-zoo/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 16 — why 100 layers can learn when 20 could not. Based on UW CSE 493G1 Lecture 11 (Modern Architectures), Prof. Ranjay Krishna: AlexNet 2012, ZFNet, VGG 3x3 stacks 27C2 vs 49C2 and 138M params, GoogLeNet Inception 1x1 bottlenecks 5M params, ResNet degradation and H(x)=F(x)+x to 152 layers 3.6% top-5, SENet, ViT vs ResNet data scaling, Wide/ResNeXt/DenseNet/MobileNet/NAS/EfficientNet. Day 15 Who's Who bonus appended to Day 14. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 16",
+        "ResNet",
+        "Architectures",
+        "AlexNet",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "title": "Day 15 — Who's Who in Deep Learning (bonus)",
+      "url": "https://iamnishantrai.github.io/attention-is-a-lookup-you-can-differentiate/#day15-appendix",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 15 bonus — Who's Who recitation appendix to Day 14: Rosenblatt/Minsky, Hinton/LeCun/Bengio, Schmidhuber, Fei-Fei Li/ImageNet, AlexNet team, corporate era, Gebru, DeepMind/OpenAI, vision-to-NLP transfer. Day 16 lecture same day zero-empty-days.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 15",
+        "Bonus",
+        "History",
+        "People"
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "title": "Day 14 — Attention Is a Lookup You Can Differentiate",
+      "url": "https://iamnishantrai.github.io/attention-is-a-lookup-you-can-differentiate/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 14 — bottleneck attention removed. Based on UW CSE 493G1 Lecture 10 (Attention and Transformers), Prof. Ranjay Krishna: captioning/translation attention (Xu 2015, Bahdanau 2015, Burns 2018), e=q.k/sqrt(D), Q/K/V, self-attention permutation invariance, positional encoding, causal masking, multi-head, Transformer blocks (Vaswani 2017 N=6 width 512, SwiGLU), ViT 16x16, scaling 65M-175B, N^2 bill. Days 12-13 bonus/midterm. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 14",
+        "Attention",
+        "Transformers",
+        "Self-Attention",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "title": "Day 12 — Exam Review: Block A in One Page (bonus)",
+      "url": "https://iamnishantrai.github.io/memory-before-attention-rnns-lstms/#day12-appendix",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 12 bonus — Exam Review appendix to Day 11, concepts only, no exam content. Day 13 midterm no new lecture; Day 14 same day zero-empty-days.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 12",
+        "Bonus",
+        "Exam Review",
+        "Recap"
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "title": "Day 11 — Memory Before Attention: RNNs and LSTMs",
+      "url": "https://iamnishantrai.github.io/memory-before-attention-rnns-lstms/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 11 — how sequences got memory before attention. Based on UW CSE 493G1 Lecture 8 (RNNs and LSTMs), Prof. Ranjay Krishna: hidden state h_t=f_W(h_{t-1},x_t) with shared weights, many-to-one/one-to-many/seq2seq shapes, character language models (hello, sampling feedback, BPTT/truncated BPTT, min-char-rnn), image captioning (CNN v + W_ih, START/straw hat/END, neuraltalk2), multilayer RNNs, vanishing/exploding gradients (W_hh^T singular values, clipping), LSTM i/f/o/g gates and c_t=f*c_{t-1}+i*g, GRU, interpretable cells. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 11",
+        "RNN",
+        "LSTM",
+        "Sequences",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Day 10 — Tokens, Not Words: How AI Actually Reads",
+      "url": "https://iamnishantrai.github.io/tokens-not-words-how-ai-reads/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 10 — why a vision course stops for language. Based on UW CSE 493G1 Lecture 7 (Language & Tokenization), Prof. Ranjay Krishna: one-hot blindness (hotel vs motel), distributional semantics, embeddings, Word2Vec skip-gram/CBOW + negative sampling, co-occurrence/SVD, GloVe analogies, polysemy, Zipf, and subword BPE tokenization (run vs space-run vs Run; strawberry r-counting as our illustration). 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 10",
+        "Tokenization",
+        "Embeddings",
+        "Word2Vec",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Day 9 — Vectorise or Wait: Loops vs Matrix Multiplies (bonus)",
+      "url": "https://iamnishantrai.github.io/why-convolutions-won-vision/#day9-appendix",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 9 bonus — recitation appendix on the Day 7 comic (no separate article): convolution output-size arithmetic with stride/padding, SIMD vectorization, and L1 distance naive (221us) vs vectorized broadcasting (90us). Based on the UW CSE 493G1 CNNs + Vectorization recitation.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 9",
+        "Bonus",
+        "Vectorization",
+        "CNNs"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Day 8 — The Plumbing That Makes Deep Nets Trainable",
+      "url": "https://iamnishantrai.github.io/the-plumbing-that-makes-deep-nets-trainable/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 8 — activations, normalization and optimizers, the plumbing under every architecture. Based on UW CSE 493G1 Lecture 6 (Activations, Normalizations, Optimizers), Prof. Ranjay Krishna: sigmoid's three problems, ReLU family to GELU, BatchNorm vs LayerNorm, SGD's three problems, momentum/AdaGrad/RMSProp/Adam, AdamW default. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 8",
+        "Activations",
+        "BatchNorm",
+        "Optimizers",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Day 7 — Why Convolutions Won Vision",
+      "url": "https://iamnishantrai.github.io/why-convolutions-won-vision/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 7 — why sliding a small learned template across an image took over vision. Based on UW CSE 493G1 Lecture 5 (Convolutional Neural Networks), Prof. Ranjay Krishna: vector backprop and implicit Jacobians (~256 GB warning), fully connected layers destroying spatial structure (3072), sliding 5x5x3 filters and activation maps (28x28x6), stride/padding arithmetic, 760-parameter worked example, 1x1 convolutions, receptive fields and weight sharing, max pooling, 2012-2016 architecture pattern. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 7",
+        "Convolutional networks",
+        "CNN",
+        "Computer vision",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Day 6 — Backprop by Hand (bonus)",
+      "url": "https://iamnishantrai.github.io/the-chain-rule-is-the-whole-trick/#day6-appendix",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 6 — recitation day (Backpropagation), so a bonus appendix to the Day 5 comic instead of a new cross-post: chain rule by hand, autograd frameworks (PyTorch, JAX, TensorFlow), and extra reading (3Blue1Brown, Artem Kirsanov).",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 6",
+        "Backpropagation",
+        "Chain rule",
+        "Autograd",
+        "Bonus"
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Day 5 — The Chain Rule Is the Whole Trick",
+      "url": "https://iamnishantrai.github.io/the-chain-rule-is-the-whole-trick/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 5 — how a network with millions of knobs knows which way to turn each one. Based on UW CSE 493G1 Lecture 4 (Neural Networks and Backpropagation), Prof. Ranjay Krishna: random search 15.5% vs ~99.7%, numeric vs analytic gradients, SGD minibatches, linear ceiling and hand-designed features (HoG, bag of visual words), s = W2 max(0, W1x) with 100 shared templates, computational graphs, backprop as upstream × local with gate patterns. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 5",
+        "Neural networks",
+        "Backpropagation",
+        "Chain rule",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "title": "Day 4 — Downhill, Carefully: Gradient Descent and Not Overfitting",
+      "url": "https://iamnishantrai.github.io/downhill-carefully-not-overfitting/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 4 — why AI gets worse the longer you train it. Based on UW CSE 493G1 Lecture 3 (Loss Functions; schedule: Regularization and Optimization), Prof. Ranjay Krishna: SVM hinge loss worked example (avg 5.27), W vs 2W, regularisation and preferring simple models over fitting noise, softmax cross-entropy (init log C ≈ 2.3), labelled gradient-descent preview. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 4",
+        "Loss functions",
+        "Regularisation",
+        "Overfitting",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Day 3 — Broadcasting: The Trick That Silently Breaks Shapes (bonus)",
+      "url": "https://iamnishantrai.github.io/a-picture-is-just-numbers/#day3-appendix",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 3 — recitation day (Broadcasting + Matrix Calculus), so a bonus appendix to the Day 2 comic instead of a new cross-post: right-aligned shape rules, the silent row/column trap, why XW+b works on a batch, and reuse-forward = sum-backward for gradients. Recitation slides link was unreachable; rules follow standard NumPy definitions.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 3",
+        "Broadcasting",
+        "Matrix calculus",
+        "NumPy",
+        "Bonus"
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "title": "Day 2 — A Picture Is Just Numbers",
+      "url": "https://iamnishantrai.github.io/a-picture-is-just-numbers/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 2 — learning deep learning in public, one deck a day. Based on UW CSE 493G1 Lecture 2 (Image Classification with Linear Classifiers), Prof. Ranjay Krishna: the semantic gap, kNN and the curse of dimensionality, linear classifier Wx+b as algebra/templates/geometry, labelled preview of SVM hinge vs softmax loss, and where straight lines break. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 2",
+        "Linear classifiers",
+        "Computer vision",
+        "kNN",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Day 1 — How Vision Invented Intelligence",
+      "url": "https://iamnishantrai.github.io/how-vision-invented-intelligence/",
+      "source": "UW CSE 493G1 — Deep Learning for Computer Vision, Prof. Ranjay Krishna",
+      "note": "Deep Learning from Scratch, Day 1 — learning deep learning in public, one deck a day. Based on UW CSE 493G1 Lecture 1 (Introduction & History), Prof. Ranjay Krishna: from the Cambrian explosion of vision to Rosenblatt's perceptron, Minsky & Papert, backpropagation, LeNet, ImageNet and AlexNet 2012 — why data, compute and scale changed everything. 101 to PhD comic.",
+      "tags": [
+        "Deep Learning from Scratch",
+        "Day 1",
+        "Deep learning history",
+        "Computer vision",
+        "AlexNet",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Mistral 5: The 95B Model That Fits on One GPU",
+      "url": "https://iamnishantrai.github.io/mistral-5/",
+      "source": "iamnishantrai.github.io",
+      "note": "From Mistral + NVIDIA's 17 Dec 2026 preview: Mistral 5 Nano (95B total, 7B active, single Hopper GPU) and Flash (422B/24B, 40.4 AA Index, Mistral-reported), mixture-of-experts economics, $0.105-0.21/M preview pricing, modified-MIT license with model-hosting/$1B-revenue caveat, sovereign cyber-defense pitch. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Mistral",
+        "NVIDIA",
+        "MoE",
+        "Open weights",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "title": "Gemini Live Duplex: The AI That Listens While It Talks",
+      "url": "https://iamnishantrai.github.io/gemini-live-duplex/",
+      "source": "iamnishantrai.github.io",
+      "note": "From Google's 16 Dec 2026 Gemini Live 1 + Gemini Live Duplex 1 release: full-duplex see-listen-talk at once, backchannels vs barge-in, $0.09/min session billing through silence, 88.4% Full-Duplex-Bench (Google-reported), consent and SynthID. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Gemini",
+        "Google DeepMind",
+        "Voice AI",
+        "Full-duplex",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "title": "Decision Models: The AI That Stopped Writing",
+      "url": "https://iamnishantrai.github.io/decision-models/",
+      "source": "iamnishantrai.github.io",
+      "note": "From the 15 Dec 2026 Google Gemini Decision 2 and NVIDIA Nemotron 3.5 Decision releases: why agents need probabilities instead of paragraphs, one forward pass vs token-by-token writing, calibration, cost-based thresholds, open vs closed judges, and failure modes. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "Decision models",
+        "Gemini",
+        "NVIDIA",
+        "AI agents",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Skydive: Your Computer at the Speed of Thought",
+      "url": "https://iamnishantrai.github.io/skydive/",
+      "source": "iamnishantrai.github.io",
+      "note": "From OpenAI's Dec 14 Skydive announcement: control your Mac by speaking or typing, real-time screen perception vs the screenshot loop, GUI grounding (pixels to click coordinates), latency budgets and the 10x claim, interrupt/override safety, and prompt-injection-on-screen risk. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "OpenAI",
+        "Skydive",
+        "Computer use",
+        "AI agents",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "title": "DeepSeek Flash: The Cheap Agent",
+      "url": "https://iamnishantrai.github.io/deepseek-flash/",
+      "source": "iamnishantrai.github.io",
+      "note": "From the Dec 14 DeepSeek-V4.1-Flash-1214 news: parallel tool calls, computer use, MIT weights, same $0.15/$0.60 off-peak price — how MoE makes Flash cheap, Nvidia+Ascend training, benchmarks with skepticism. 101 to PhD comic, 2 labs, quiz.",
+      "tags": [
+        "DeepSeek",
+        "MoE",
+        "AI agents",
+        "Open weights",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "title": "GPT-6.3 Astra: The Model That Can Hear",
+      "url": "https://iamnishantrai.github.io/gpt-astra/",
+      "source": "iamnishantrai.github.io",
+      "note": "From the Dec 11 CNBC/OpenAI news: native audio/video tokens, persistent agents, how GPT works underneath, benchmarks with skepticism — 101 to PhD comic with 2 labs and a quiz.",
+      "tags": [
+        "GPT",
+        "OpenAI",
+        "LLMs",
+        "AI agents",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "title": "CPU vs GPU: The Great Parallelism War",
+      "url": "https://iamnishantrai.github.io/cpu-vs-gpu/",
+      "source": "iamnishantrai.github.io",
+      "note": "My comic from first principles to PhD level: why CPUs and GPUs exist, how graphics invented the GPU, and how AI turned it into the engine of modern computing.",
+      "tags": [
+        "CPU",
+        "GPU",
+        "AI hardware",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "title": "How Netflix Works — A Comic Guide",
+      "url": "https://iamnishantrai.github.io/how-netflix-works/",
+      "source": "iamnishantrai.github.io",
+      "note": "My comic-style guide to what happens behind the scenes when you press play, from requests and recommendations to streaming at global scale.",
+      "tags": [
+        "Distributed systems",
+        "Streaming",
+        "Visual explainer"
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "title": "How LLMs Work: Prompt to Final Answer",
+      "url": "https://iamnishantrai.github.io/prompt-to-answer/",
+      "source": "iamnishantrai.github.io",
+      "note": "My interactive comic that follows a prompt through tokenization, attention, generation, and the final answer.",
+      "tags": [
+        "LLMs",
+        "Transformers",
+        "Visual explainer"
+      ]
+    }
+  ]
+}
   </script>
   <script>
     (() => {
